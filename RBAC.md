@@ -1,1 +1,0 @@
-![](img/rbac-scopes.png)
