@@ -1,0 +1,2 @@
+In order to make sure AD users can change their password either locally or in the cloud, Azure AD has to be upgraded to **Premium**.
+**Enterprise State Roaming** allows users to securely synchronize user settings and application settings to Azure.
