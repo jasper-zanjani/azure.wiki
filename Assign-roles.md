@@ -17,4 +17,4 @@ az role assignment create \
 1. **Access control (AIM)** pane > **Add** > **Add role assignment**
 2. Select a role in the **Role** dropdown and a user in the **Select** field. Then **Save**
 
-![](../img/add-role.png)
+![](img/add-role.png)
