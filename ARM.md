@@ -9,11 +9,14 @@ The **Custom Script Extension** is a way to run scripts on Azure VMs and represe
 
 ## Structure
 An ARM template can have the following sections.
-- [`resources`](#resources) contains definitions of the deployment's resources
-- [`functions`](#functions)
-- [`outputs`](#outputs)
-- [`parameters`](#parameters)
-- [`variables`](#variables) make templates easier to maintain
+- `$schema`
+- `contentVersion`
+- [`parameters`](#parameters): `pre.arm-params`
+- [`variables`](#variables "Make templates easier to maintain") `pre.arm-vars`
+- [`functions`](#functions) `pre.arm-funcs`
+- [`resources`](#resources "Contains definitions of the deployment's resources") `pre.arm-rsrc`
+- [`outputs`](#outputs) `pre.arm-outs`
+
 ```json
 {
   "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
@@ -25,58 +28,79 @@ An ARM template can have the following sections.
   "outputs": {  }
 }
 ```
+
+
 ### Resources
 Create a public IP address.
 ```json
-"resources": [
-{
-  "type": "Microsoft.Network/publicIPAddresses",
+{ "type": "Microsoft.Network/publicIPAddresses",
+  "apiVersion": "2018-08-01",
   "name": "[variables('publicIPAddressName')]",
   "location": "[parameters('location')]",
-  "apiVersion": "2018-08-01",
   "properties": {
     "publicIPAllocationMethod": "Dynamic",
     "dnsSettings": {
-      "domainNameLabel": "[parameters('dnsLabelPrefix')]"
-    }
-  }
-}
-],
+      "domainNameLabel": "[parameters('dnsLabelPrefix')]" } } }
+```
+```json
+{ "type": "Microsoft.Storage/storageAccounts",
+  "apiVersion": "2019-06-01",
+  "name": "[variables('storageAccountName')]",
+  "location": "[parameters('location')]",
+  "sku": {
+    "name": "[parameters('storageAccountType')]"
+  },
+  "kind": "StorageV2",
+  "properties": {} }
 ```
 ### Parameters
 ```json
-"parameters": {
-  "adminUsername": {
+"adminUsername": {
+  "type": "string",
+  "metadata": {
+    "description": "Username for the Virtual Machine." }},
+"adminPassword": {
+  "type": "securestring",
+  "metadata": {
+    "description": "Password for the Virtual Machine." }}
+```
+
+[Simple storage account](https://github.com/Azure/azure-quickstart-templates/blob/master/101-storage-account-create/azuredeploy.json#L27)
+```json
+{ "storageAccountType": {
     "type": "string",
+    "defaultValue": "Standard_LRS",
+    "allowedValues": [
+      "Standard_LRS",
+      "Standard_GRS",
+      "Standard_ZRS",
+      "Premium_LRS" ],
     "metadata": {
-      "description": "Username for the Virtual Machine."
-    }
-  },
-  "adminPassword": {
-    "type": "securestring",
+      "description": "Storage Account type" }},
+  "location": {
+    "type": "string",
+    "defaultValue": "[resourceGroup().location]",
     "metadata": {
-      "description": "Password for the Virtual Machine."
-    }
-  }
-}
+      "description": "Location for all resources." }}}
 ```
 ### Variables
 ```json
-"variables": {
-  "nicName": "myVMNic",
+{ "nicName": "myVMNic",
   "addressPrefix": "10.0.0.0/16",
   "subnetName": "Subnet",
   "subnetPrefix": "10.0.0.0/24",
   "publicIPAddressName": "myPublicIP",
-  "virtualNetworkName": "MyVNET"
-}
+  "virtualNetworkName": "MyVNET" }
+```
+[Simple storage account](https://github.com/Azure/azure-quickstart-templates/blob/master/101-storage-account-create/azuredeploy.json#L27)
+```json
+{ "storageAccountName": "[concat('store', uniquestring(resourceGroup().id))]" },
 ```
 ### Functions
 Create a globally unique name, useful for some resources that require it. `concat` is a built-in function.
 ```json
-"functions": [
-  {
-    "namespace": "contoso",
+[ 
+  { "namespace": "contoso",
     "members": {
       "uniqueName": {
         "parameters": [
@@ -87,12 +111,8 @@ Create a globally unique name, useful for some resources that require it. `conca
         ],
         "output": {
           "type": "string",
-          "value": "[concat(toLower(parameters('namePrefix')), uniqueString(resourceGroup().id))]"
-        }
-      }
-    }
-  }
-],
+          "value": "[concat(toLower(parameters('namePrefix')), uniqueString(resourceGroup().id))]" }}}}
+]
 ```
 ### Outputs
 ```json
@@ -100,6 +120,23 @@ Create a globally unique name, useful for some resources that require it. `conca
   "hostname": {
     "type": "string",
     "value": "[reference(variables('publicIPAddressName')).dnsSettings.fqdn]"
+  }
+}
+```
+[Standard storage account](https://github.com/Azure/azure-quickstart-templates/tree/master/101-storage-account-create)
+```json
+{
+  "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+  "contentVersion": "",
+  "parameters": {  },
+  "variables": {  },
+  "functions": [  ],
+  "resources": [  ],
+  "outputs": {
+    "storageAccountName": {
+      "type": "string",
+      "value": "[variables('storageAccountName')]"
+    }
   }
 }
 ```

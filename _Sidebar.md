@@ -6,13 +6,16 @@
   - [RBAC](Access#rbac)
 - [DNS](Azure-DNS)
 - [Azure Resource Manager][ARM]
-  - [:hammer_and_wrench: Deployment](Task-Deploy-ARM)
-  - [:hammer_and_wrench: Configure IIS using Custom Script Extension](Task-Enable-IIS)
-## Tasks
+  - [Deployment](Task-Deploy-ARM)
+  - [Configure IIS using Custom Script Extension](Task-Enable-IIS)
+## :hammer_and_wrench: Tasks
 - [Assign RBAC roles](Task-Assign-roles)
 - [Elevate permissions as Azure AD Global Admin](Task-Elevate-permissions)
 - [Provisioning a VM](Task-Provision-VM)
 - [Deploy an ARM template](Task-Deploy-ARM)
+- [Create a VNet and subnet](Task-VNet)
+- [Create a VM](Task-VM)
+- [Create a VPN](Task-VPN)
 ---
 ## Imported from notes
 - [Alerts](Alerts)
@@ -20,7 +23,6 @@
 - [Azure Devops](Azure-Devops)
 - [Kusto query language](Kusto)
 - [**VMs**](VMs)
-  - [:hammer_and_wrench: Provisioning](Task-Provision-VM)
 - [**VNets**](VNets)
   - [NSG](VNets#network-security-groups)
   - [Subnets](VNets#subnets)

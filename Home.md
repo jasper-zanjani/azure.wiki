@@ -1,12 +1,6 @@
 # Microsoft Azure
 ## Tasks
 
-#### Create a virtual network with a subnet
-```powershell
-# Create a subnet first, to pass to the VNet upon creation
-$subnet = New-AzVirtualNetworkSubnetConfig -Name "subnet1" -AddressPrefix "10.0.0.0/24"
-$vnet = New-AzVirtualNetwork -Name "vnet" -ResourceGroupName "RG" -Location "East US" -AddressPrefix "10.0.0.0/16" -Subnet $subnet
-```
 #### Create an Azure VM
 ```powershell
 New-AzVM -ResourceGroupName "RG" -Name "VM" -Location "EastUS" -Size "Standard-B2s" -Credential (Get-Credential)
