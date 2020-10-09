@@ -13,7 +13,7 @@ Budgets can be viewed and administered in the **Cost Management + Billing** blad
 - **Cost Management contributor**
 - **Cost Management reader**
 
-# Create a budge
+# Create a budget
 ## Portal
 To create a budget, open **Cost Management + Billing**, then **Subscriptions**, select a subscription, then click **Budgets**. Then click **+ Add**, which produces a Create budget blade. The created budget can be seen in the **Budgets** blade. PowerShell commands used with budgets:
 - `Get-AzResourceGroup` retrieve Resource Group object

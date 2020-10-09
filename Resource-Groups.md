@@ -7,7 +7,8 @@ A resource group may not be nested within another, and although a resource may o
 Resource Manager template required properties:
   - $schema
   - `contentVersion`
-  - `resources`\
+  - `resources`
+
 Optional properties:
   - `parameters`
   - `variables`

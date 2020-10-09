@@ -1,13 +1,13 @@
-- [Create subnet](#create-subnet)
+- [Subnet](#subnet)
   - [PowerShell](#powershell)
   - [Azure CLI](#azure-cli)
 - [Peering](#peering)
   - [PowerShell](#powershell-1)
   - [Azure CLI](#azure-cli-1)
-- [Configure user-defined routes](#configure-user-defined-routes)
+- [Route table](#route-table)
   - [PowerShell](#powershell-2)
 
-# Create subnet
+# Subnet
 ## PowerShell
 ```powershell
 # Create a subnet first, to pass to the VNet upon creation
@@ -45,8 +45,7 @@ Check the peering status
 az network vnet peering list --resource-group ExamRefRG --vnet-name VNet1 -o table
 az network vnet peering list --resource-group ExamRefRG --vnet-name VNet2 -o table
 ```
-
-# Configure user-defined routes
+# Route table
 First, create the route table resource, then add routes 
 ## PowerShell
 Create the route table resource

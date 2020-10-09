@@ -34,7 +34,6 @@ This role grants the following permissions at the subscription scope, which are 
 - `Microsoft.Authorization/roleAssignments/write`
 - `Microsoft.Authorization/roleAssignments/delete`
 
-
 RBAC is configured by selecting a **role** and associating it with a **security principal**, such as a user, group, or service identity. Child reosurces inherit the roles of their parents (role inheritance).
 
 Components of a role assignment:
@@ -43,21 +42,26 @@ Components of a role assignment:
 - **Scope**: 4 scopes at which RBAC can be applied: Management groups, subscriptions, resource groups, and resources
 
 Azure methods of administering access to resources can be divided into two groups
-1. **Classic** subscription administration roles 
+- **Classic** subscription administration roles 
   - Account Administrator
   - Service Administrator
   - Co-Administrator
-2. **Role-Based Access Controls (RBAC)**: There are more than **70** built-in RBAC roles, allowing fine-grained access management, but **4** of them are foundational:
-  1. **Owner** has full access to all resources and **can** delegate access. Service Administrator and Co-Administrators are assigned this role at the subscription scope.
-  2. **Contributor** can create and manage all resources, but **cannot** delegate access.
-  3. **Reader** can view resources.
-  4. **User Access Administrator** only manages user access to resources.
+- **Role-Based Access Controls (RBAC)**: There are more than **70** built-in RBAC roles, allowing fine-grained access management, but **4** of them are foundational:
+  - **Owner** has full access to all resources and **can** delegate access. Service Administrator and Co-Administrators are assigned this role at the subscription scope.
+  - **Contributor** can create and manage all resources, but **cannot** delegate access.
+  - **Reader** can view resources.
+  - **User Access Administrator** only manages user access to resources.
 
-Classic subscription administrators have full access to a subcription. They can access resources through Azure Portal, ARM APIs (PowerShell and CLI), and classic deployment model APIs. By default, the account that is used to sign up for a subscription is automatically set as both **Account Administrator** and **Service Administrator**. There can only be one Account Administrator per account and only 1 Service Administrator per subscription. **Co-Administrators** have the same access as Service Administrators, and there can be 200 of them per subscription, but cannot change the association of subscriptions to directories.\
-Current assignments for classic admins can be seen in the **Properties blade** of a subscription in Azure Portal. Co-Administrator assignments can be added by opening the **Access Control (IAM)** blade of a subscription, then clicking the **Add co-administrator** button.\
-RBAC roles are supported only by Azure Portal and the ARM APIs. Access is applied to a **scope**, which includes subscriptions, resource groups, or resources. Azure Policy can be applied at various **scopes**. For example, a policy applied to a subscription is said to be at the "subscription scope". Policy can also be applied to Management Groups, which is an additional scope above subscription. In this way, several subscriptions can inherit a single policy through a Management Group.\
-There is a built-in role named **Resource Policy Contributor**, which includes access to most Policy operations and should be considered privileged.\
+Classic subscription administrators have full access to a subcription. They can access resources through Azure Portal, ARM APIs (PowerShell and CLI), and classic deployment model APIs. By default, the account that is used to sign up for a subscription is automatically set as both **Account Administrator** and **Service Administrator**. There can only be one Account Administrator per account and only 1 Service Administrator per subscription. **Co-Administrators** have the same access as Service Administrators, and there can be 200 of them per subscription, but cannot change the association of subscriptions to directories.
+
+Current assignments for classic admins can be seen in the **Properties blade** of a subscription in Azure Portal. Co-Administrator assignments can be added by opening the **Access Control (IAM)** blade of a subscription, then clicking the **Add co-administrator** button.
+
+RBAC roles are supported only by Azure Portal and the ARM APIs. Access is applied to a **scope**, which includes subscriptions, resource groups, or resources. Azure Policy can be applied at various **scopes**. For example, a policy applied to a subscription is said to be at the "subscription scope". Policy can also be applied to Management Groups, which is an additional scope above subscription. In this way, several subscriptions can inherit a single policy through a Management Group.
+
+There is a built-in role named **Resource Policy Contributor**, which includes access to most Policy operations and should be considered privileged.
+
 RBAC roles can be used to grant rights to 2 types of principals:
-  1. **User principal**: identity associated with a user or group of users.
-  2. **Service principal**: identity associated with an application.\
+- **User principal**: identity associated with a user or group of users.
+- **Service principal**: identity associated with an application.
+
 RBAC roles can also be applied to a subscription through **Management Groups**, which represent the recommended practice for ensuring consistent application of tenant-wide security. Management groups form a hierarchy where each child inherits policy from its single parent while having additional controls. There is a single Management Group at the root of the hierarchy, associated with the Azure AD tenant (which is associated, in turn, with a subscription) that cannot be moved or deleted. 

@@ -5,7 +5,7 @@ AZ-103 | AZ-104 | Topics
 - [Create NSG](#create-nsg)
   - [PowerShell](#powershell)
   - [Azure CLI](#azure-cli)
-- [View effective security rules](#view-effective-security-rules)
+- [View rules](#view-rules)
   - [PowerShell](#powershell-1)
   - [Azure CLI](#azure-cli-1)
 
@@ -18,7 +18,7 @@ $nsgRules += New-AzNetworkSecurityRuleConfig -Name "AllowingWinRMHTTPS" -Descrip
 $nsg = New-AzNetworkSecurityGroup -Name "wscore-nsg" -ResourceGroupName "RG" -Location "East US" -SecurityRules $nsgRules
 ```
 ## Azure CLI
-# View effective security rules
+# View rules
 ## PowerShell
 ```powershell
 Get-AzEffectiveNetworkSecurityGroup -NetworkInterfaceName examref-vm1638 -ResourceGroupName ExamRefRG

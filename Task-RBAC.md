@@ -4,12 +4,18 @@ AZ-103 | AZ-104 | Topic
 
 - [Assign role](#assign-role)
   - [Portal](#portal)
-- [Configure cost center quotas and tagging](#configure-cost-center-quotas-and-tagging)
   - [PowerShell](#powershell)
   - [Azure CLI](#azure-cli)
+- [Configure cost center quotas and tagging](#configure-cost-center-quotas-and-tagging)
+  - [PowerShell](#powershell-1)
+  - [Azure CLI](#azure-cli-1)
+- [Elevate permissions](#elevate-permissions)
+  - [Portal](#portal-1)
 
 # Assign role
+Assign the Owner role to a user at the subscription scope <sup>[?](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/3-elevate-your-access-user-access-admin)</sup>
 ## Portal
+
 Assign a role to a user
 - Navigate to resource group > **Access Control (IAM)** > **Role Assignments** tab > **Add** > **Add Role Assignment**
 - Open **Subscription** > **Access Control (IAM)** > **Add Role Assignment**> select a **Role** > Select **target principal**
@@ -17,8 +23,21 @@ Assign a role to a user
 Remove a role assignment
 - Navigate to resource group > **Access Control (IAM)** > **Role Assignments** tab > Select one or more security principals > **Remove**
 
-# Configure cost center quotas and tagging
+1. **Access control (AIM)** pane > **Add** > **Add role assignment**
+2. Select a role in the **Role** dropdown and a user in the **Select** field. Then **Save**
 
+![](img/add-role.png)
+## PowerShell
+```powershell
+New-AzRoleAssignment -SignInName rbacuser@example.com -RoleDefinitionName "Owner" `
+    -Scope "/subscriptions/<subscriptionID>"
+```
+## Azure CLI
+```sh
+az role assignment create --assignee rbacuser@example.com --role "Owner" --subscription <subscription_name_or_id>
+```
+
+# Configure cost center quotas and tagging
 ## PowerShell
 Retrieve the definition of a role
 ```powershell
@@ -82,3 +101,12 @@ Grant a group RBAC rights
 groupid=$(az ad group list --query "[?displayName=='Cloud Admins'].objectId" -o tsv)
 az role assignment create --role "Virtual Machine Contributor" --assignee-object-id $groupid --resource-group ExamRefRG
 ```
+
+# Elevate permissions
+## Portal
+1. Sign into Azure portal as an Azure AD Global Administrator.<sup>[?](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/4-exercise-elevate-permissions)</sup>
+2. Navigate to **Azure Active Directory** > **Properties**. At the bottom of the page, under "Access management for Azure resources" click **Yes** then **Save**.
+![](img/aad-elevate.png)
+3. Sign out and sign in again.
+4. [Assign roles](Assign-roles)
+5. Revoke elevated access by returning to **Azure Active Directory** > **Properties** and selecting **No** under "Access management for Azure resources".

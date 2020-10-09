@@ -1,63 +1,46 @@
-## 2: Implement and Manage Storage
-### 2.1: Create and configure storage accounts
-### 2.1a: Create and configure a storage account
 4 storage services provided within each storage account:
-  1. **Blobs** provides a highly scalable service for storing arbitrary data objects, such as text or binary data
-  2. **Tables** provides a NoSQL-style store for storing structured data. Tables in Azure storage do not require a fixed schema, thus different entries in the same table can have different fields
-  3. **Queues** provides reliable message queueing between application components
-  4. **Files** provides managed file shares that can be used by VMs or on-premises servers
-
-Types of storage blobs
-  1. Block blobs
-  2. Append blobs
-  3. Page blobs: used to store VHD files when deploying unmanaged disks (not recommended)
+1. **Blobs** provides a highly scalable service for storing arbitrary data objects, such as text or binary data
+2. **Tables** provides a NoSQL-style store for storing structured data. Tables in Azure storage do not require a fixed schema, thus different entries in the same table can have different fields
+3. **Queues** provides reliable message queueing between application components
+4. **Files** provides managed file shares that can be used by VMs or on-premises servers
 
 Options that must be selected when creating a storage account:
-  - Performance tier
-  - Account kind
-  - Replication option
-  - Access tier 
+- [Performance tier](#performance-tiers)
+- [Account kind](#account-kinds)
+- [Replication option](#replication-options)
+- Access tier 
 
-Performance tiers:
-  1. **Standard** supports all storage services and uses magnetic disks to provide cost-efficient and reliable storage
-  2. **Premium** only supports page blobs with the locally-redundant (LRS) replication option, uses high-performance SSD disks
+## Performance tiers
+- **Standard** supports all storage services and uses magnetic disks to provide cost-efficient and reliable storage
+- **Premium** only supports page blobs with the locally-redundant (LRS) replication option, uses high-performance SSD disks
 
-Replication options:
-  - **Locally-redundant storage (LRS)** makes 3 local sychronous (within a single datacenter) copies 
-  - **Zone-redundant storage (ZRS)** makes 3 synchronous copies across multiple availability zones; available for general-purpose v2 storage accounts at **Standard** performance tier only.
-  - **Geographically-redundant storage (GRS)** makes 3 local synchronous copies plus 3 additional asynchronous copies (typically within 15 minutes, but no SLA) to a second data center far away from the primary region
-  - **Read-access geographically redundant storage (RA-GRS)** makes 3 local synchronous copies plus 3 additional asynchronous copies to a second data center far away from the primary region, which has only read-only access
+## Account kinds
+- **General-purpose V2**: only kind to support ZRS
+- **General-purpose V1**: does not support various access tiers.
+- **Blob storage**: specialized storage account used to store block and append blobs
 
-Blob storage access tiers
-  1. **Hot** blob storage access tier optimized for the frequent access of objects in the storage account
-  2. **Cool** blob storage access tier optimized for storing large amounts of data that is infrequently accessed and stored for at least 30 days
-  3. **Archive** blob storage access tier designed for long-term storage of infrequently-used data that can tolerate several hours of retrieval latency, remaining in the Archive tier for at least 180 days. It is stored offline and can take up to 15 hours for it to be "rehydrated" to the Cool or Hot tier before it can be accessed.
-  4. **Premium** providing high-performance access for frequently-used data on SSD, only available from the **Block Blob** storage account type.
+## Replication options
+- **Locally-redundant storage (LRS)** makes 3 local sychronous (within a single datacenter) copies 
+- **Zone-redundant storage (ZRS)** makes 3 synchronous copies across multiple availability zones; available for general-purpose v2 storage accounts at **Standard** performance tier only.
+- **Geographically-redundant storage (GRS)** makes 3 local synchronous copies plus 3 additional asynchronous copies (typically within 15 minutes, but no SLA) to a second data center far away from the primary region
+- **Read-access geographically redundant storage (RA-GRS)** makes 3 local synchronous copies plus 3 additional asynchronous copies to a second data center far away from the primary region, which has only read-only access
 
-Account kinds:
-  1. General-purpose V2: only kind to support ZRS
-  2. General-purpose V1: does not support various access tiers.
-  3. Blob storage: specialized storage account used to store block and append blobs
+## Blobs
+Types of storage blobs
+1. Block blobs
+2. Append blobs
+3. Page blobs: used to store VHD files when deploying unmanaged disks (not recommended)
+
+## Access tiers
+1. **Hot** blob storage access tier optimized for the frequent access of objects in the storage account
+2. **Cool** blob storage access tier optimized for storing large amounts of data that is infrequently accessed and stored for at least 30 days
+3. **Archive** blob storage access tier designed for long-term storage of infrequently-used data that can tolerate several hours of retrieval latency, remaining in the Archive tier for at least 180 days. It is stored offline and can take up to 15 hours for it to be "rehydrated" to the Cool or Hot tier before it can be accessed.
+4. **Premium** providing high-performance access for frequently-used data on SSD, only available from the **Block Blob** storage account type.
 
 Both Blob and StorageV1 can be upgraded to StorageV2, a process which is irreversible. 
-#### 2.1a.01:
-Create a storage account (Portal)
-Click **Create a resouce**, then **Storage**, then **Storage account**. Choose a **globally** unique name for the account, containing lower-case characters and digits only.
-#### 2.1a.02:
-Create a storage account (PowerShell)
-```powershell
-New-AzStorageAccount -ResourceGroupName ExamRefRG -Name mystorage112300 -SkuName Standard_LRS -Location WestUS -Kind StorageV2 -AccessTier Hot
-```
-#### 2.1a.03:
-Create a storage account (CLI)
-```bash
-az storage account create --name $accountName --resource-group $resourceGroup -location $location --sku $sku
-```
+
 #### 2.1a.04:
-Change storage account's access tier, without confirmation (PowerShell)
-```powershell
-Set-AzStorageAccount -ResourceGroupName RG -Name $accountName -AccessTier Cool -Force
-```
+
 ### 2.1b: Configure network access to the storage account
 Storage accounts are managed through **Azure Resource Manager** and management operations are authenticated and authorized using **Azure Active Directory**. Every storage account service exposes its own Internet-facing endpoint, which must be secured in one of several ways.\
 The **storage firewall** controls IP addresses and VNets can access the storage account and applies to all storage account services.\ 
@@ -125,13 +108,13 @@ az keyvault secret set --vault-name $vaultName --name $secretName --value $secre
 ```
 ### 2.1d: Generate a shared access signature
 Generate SAS tokens using Storage Explorer or the CLI. PowerShell commands:
-  - `New-AzStorageAccountSASToken`
-  - `New-AzStorageBlobSASToken`
-  - `New-AzStorageContainerSASToken`
-  - `New-AzStorageFileSASToken`
-  - `New-AzStorageQueueSASToken`
-  - `New-AzStorageShareSASToken`
-  - `New-AzStorageTableSASToken`
+- `New-AzStorageAccountSASToken`
+- `New-AzStorageBlobSASToken`
+- `New-AzStorageContainerSASToken`
+- `New-AzStorageFileSASToken`
+- `New-AzStorageQueueSASToken`
+- `New-AzStorageShareSASToken`
+- `New-AzStorageTableSASToken`
 #### 2.1d.01:
 Create a SAS token for a specific storage blob (PowerShell)
 ```powershell
@@ -337,28 +320,7 @@ Use cases:
   - Easily replicate data on-premises to make it available during lift-and-shift migrations
   - Simply cloud development and management
 #### 2.3a.01:
-Create an Azure File Share (Portal)
-1. Open a standard Azure storage account (not premium)
-2. **Files**
-3. **+ File Share** button
-#### 2.3a.02:
-Create an Azure File Share (PowerShell)
-```powershell
-# Get key of storage account
-$storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageAccount 
-# Get context from storage key
-$context = New-AzStorageContext -StorageAccountName $storageAccount -StorageAccountKey $storageKey.Value[0]
-# Create the file share with the context
-New-AzStorageShare -Name $shareName -Context $context
-```
-#### 2.3a.03:
-Create an Azure File Share (CLI)
-```powershell
-# Get the connection string associated with the account
-constring=$(az storage account show-connection-string -n $storageAccountName)
-# Create the file share with the connection string
-az storage share create --name $shareName --quota 2048 --connection-string $constring
-```
+
 #### 2.3a.04:
 Connect to and mount an Azure File Share (Windows File Explorer)
 1. Right-click on **This PC**
@@ -420,14 +382,3 @@ Error message "This server is already registered during registration"
 Import-Module "C:\Program Files\Azure\StorageSyncAgent\StorageSync.Management.ServerCmdlets.dll"
 Reset-StorageSyncServer
 ```
-### 2.4: Implement Azure Backup
-### 2.4a: Create Recovery Services Vault
-### 2.4b: Backup and restore data
-Types of backup agents that can be used with **Azure Backup**
-  - Microsoft Azure Recovery Services (MARS) agent
-  - DPM protection agent
-  - VMSnapshot extension
-### 2.4c: Configure and review backup reports
-This section focuses on implementing data visualization from within Power BI, currently in preview.
-### 2.4d: Create and configure backup policy
-...

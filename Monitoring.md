@@ -3,12 +3,15 @@ AZ-103 | AZ-104 | Tasks
 [<code>1.2</code>](AZ-103#12-analyze-resource-utilization-and-consumption "Analyze resource utilization and consumption") | - | -
 
 A robust monitoring strategy implementing proactive notifications helps to increase uptime and optimize performance. Azure offers **Azure Monitor** and **Azure Advisor**.
-  - **Azure Monitor** provides a single point of contact for both metrics and logs. 
-  - **Azure Advisor** is a free, personalized guide to Azure best practices that provides recommendations to help you optimize resources.
+- **Azure Monitor** provides a single point of contact for both metrics and logs. 
+- **Azure Advisor** is a free, personalized guide to Azure best practices that provides recommendations to help you optimize resources.
+
 Distinction between **metrics** and **logs**:
-  - Metrics are strictly numerical, while logs can be numerical or textual
-  - Metrics are continuously collected, while log entries are less predictable
+- Metrics are strictly numerical, while logs can be numerical or textual
+- Metrics are continuously collected, while log entries are less predictable
+
 Azure Monitor can create **alert rules** that are built on target resources or resource type and that proactively notify you of the health of resources and can also leverage action groups that automate actions to take in certain conditions.
+
 ### 1.2a: Configure diagnostic settings on resources
 **Diagnostics logs** are a type of log data that can be configured to send data to other locations, such as a Storage account or **Log Analytics** workspace. Diagnostics logs have to be enabled for each resource to be monitored. Settings can be configured through Portal, ARM APIs, or the Azure Monitor REST APIs. **Azure Activity logs** are another type of data that is surfaced at the subscription level, but lacks resource-level detail.
 #### 1.2a.1
@@ -93,13 +96,16 @@ az monitor diagnostic-settings create --name $diagnosticName --workspace $logAna
 Create an alert rule (Portal)
 1. **Alerts**
 2. **New Alert Rule** button
+
 ### 1.2c: Analyze alerts across subscriptions 
+
 Alerts can have 3 states:
-  - **New** and not reviewed
-  - **Acknowledged** issue is being actioned by an admin
-  - **Closed** issue that generated the alerts has been resolved and the alert has been marked as closed
+- **New** and not reviewed
+- **Acknowledged** issue is being actioned by an admin
+- **Closed** issue that generated the alerts has been resolved and the alert has been marked as closed
+
 These are changed by admins, not by the Azure platform.
-### 1.2d: Analyze metrics across subscriptions 
+
 Metrics are the numerical values output by resources and services within Azure. They are collected a 1-minute intervals, identified by a metric name and namespace (category). Metrics can be one-dimensional or have up to 10 dimensions, and have the following properties:
   - **Time** the value was collected
   - **Type** of measurement made
@@ -110,7 +116,8 @@ Metrics can be stored in:
   - **Log Analytics** for 2 years
   - Storage account, where they are treated according to the retention policy and storage limits of the account.
 ### 1.2e Utilize log search query functions 
-Comparison of logs and metrics\
+Comparison of logs and metrics
+
 Feature               | Logs                        | Metrics
 :---                  | :---                        | :---
 **Retention**         | Stored in Log Analytics (2 years) | Stored in Monitor for 93 days, but metrics can be sent to Log Analytics and Storage accounts as well
@@ -118,12 +125,13 @@ Feature               | Logs                        | Metrics
 **Data availability** | Triggered by an event, requiring time to process before they are available for querying | Gathered at intervals and available for immediate querying.
 
 **Log Analytics workspace** is where logs are collected and aggregated. The logs can be queried through Log Analytics or Monitor. Because a workspace is a resource, RBAC can be applied to control access to it. 
+
 A workspace requires:
-  - **Name** for the workspace
-  - **Subscription** associated with it
-  - **Resource group**
-  - **Location**
-  - **Pricing tier selection**
+- **Name** for the workspace
+- **Subscription** associated with it
+- **Resource group**
+- **Location**
+- **Pricing tier selection**
 #### 1.2e.01
 Create a workspace
 #### 1.2e.02
@@ -133,6 +141,7 @@ Collect event and performance data from Windows and Linux machines
 #### 1.2e.04:
 Create alert rules from within query interface
 ### 1.2f Monitor for unused resources
+
 **Azure Advisor** offers personalized recommendations across 4 domains:
   - High availability
   - Security
@@ -145,7 +154,7 @@ Virtual machines can be one of the most expensive resources in a cloud implement
 Advisor can also identify
   - ExpressRoute circuits that have been "Not Provisioned" for more than 30 days
   - Gateways that have been idle for more than 90 days
-### 1.2g Monitor and report spend
+
 Cloudyn
 Once a workspace is configured, machines can be onboarded. In order to report telemetry to Log Analytics, they must be running the **Azure Log Analytics (OMS) agent**, which needs to have port 443 open for inbound and outbound traffic on telemetered machines.\
 Log Analytics uses the **Kusto** query language. Kusto queries use the pipe character to separate commands, always begin with a scope, are case-sensitive, and generate read-only requests so log entries are only deleted based on retention policy.
@@ -154,7 +163,7 @@ Customers on an **Enterprise Agreement** can add up-front commitments to Azure t
   1. EA Portal (ea.azure.com) available only to customers with an Enterprise Agreement
   2. Account Portal
   3. Azure Portal, includes Azure Cost Management
-#### 1.2g.01
+
 Enable Cloudyn (Portal)
 1. Open **Cost Management + Billing**
 2. Open **Cost Management**
