@@ -10,22 +10,36 @@
   - [Deployment](Task-Deploy-ARM)
   - [Configure IIS using Custom Script Extension](Task-Enable-IIS)
 - [RBAC](RBAC)
+- [VMs](VM)
+  - [VMSS](VMSS)
+- [VNets](VNet)
+  - [NSG](NSG)
+- [Web apps](Web-apps)
+
+## Azure features
+- [Alerts](Alerts)
+- [Azure AD](Azure-AD)
+- Azure App Service
+- [Azure Backup](Azure-Backup)
+- [Azure CDN](Azure-CDN)
+- Azure Container Instances
+- [Azure DevOps](Azure-Devops)
+- [Azure DNS](Azure-DNS)
+- [Azure Import/Export](Azure-Import-Export)
+- [Azure Policy](Azure-Policy)
+- [Kusto query language](Kusto)
+- [Network Performance Monitor](NPM)
+- [Network Watcher](Network-Watcher)
+  - IP Flow Verify
+  - Next Hop
+  - Packet Capture
+  - Network Topology
+
 ## :hammer_and_wrench: Tasks
 - [Assign RBAC roles](Task-Assign-roles)
 - [Elevate permissions as Azure AD Global Admin](Task-Elevate-permissions)
-- [Provisioning a VM](Task-Provision-VM)
 - [ARM](Task-Deploy-ARM)
+- [NPM](Task-NPM)
 - [VNet](Task-VNet)
 - [VM](Task-VM)
 - [VPN](Task-VPN)
----
-## Imported from notes
-- [Alerts](Alerts)
-- [Azure CLI](Azure-CLI)
-- [Azure Devops](Azure-Devops)
-- [Kusto query language](Kusto)
-- [**VMs**](VMs)
-- [**VNets**](VNets)
-  - [NSG](VNets#network-security-groups)
-  - [Subnets](VNets#subnets)
-- [Web apps](Web-apps)

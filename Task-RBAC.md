@@ -2,10 +2,13 @@ AZ-103 | AZ-104 | Topic
 :--- | :--- | :---
 [<code>1.4</code>](AZ-103#14-manage-rbac "Manage RBAC") | [<code>1.2</code>](AZ-104#12-manage-rbac "Manage RBAC") | [RBAC](RBAC)
 
-- [Portal](#portal)
-- [PowerShell](#powershell)
-- [Azure CLI](#azure-cli)
+- [Assign role](#assign-role)
+  - [Portal](#portal)
+- [Configure cost center quotas and tagging](#configure-cost-center-quotas-and-tagging)
+  - [PowerShell](#powershell)
+  - [Azure CLI](#azure-cli)
 
+# Assign role
 ## Portal
 Assign a role to a user
 - Navigate to resource group > **Access Control (IAM)** > **Role Assignments** tab > **Add** > **Add Role Assignment**
@@ -14,16 +17,7 @@ Assign a role to a user
 Remove a role assignment
 - Navigate to resource group > **Access Control (IAM)** > **Role Assignments** tab > Select one or more security principals > **Remove**
 
-### 1.1b: Configure cost center quotas and tagging
-There are 2 types of quota that apply to subscriptions:
-1. **Resource quotas** trigger alarms when resource creation and consumption hit a threshold. These are not to be confused with **resource limits** which can stop resources from being created, whereas quotas can not.
-2. **Spending quotas** trigger alarms when spending has reached a thresthold.
-
-These are facilitated through the use of tags, which allow categorization of resource groups and resources. 
-- Tag **names** have a limit of 512 characters (128 characters for storage accounts) 
-- Tag **values** have a limit of 256 characters. 
-- Resources and resource groups are limited to **15** tags. 
-- VMs cannot exceed 2048 characters for all tag names and values combined. 
+# Configure cost center quotas and tagging
 
 ## PowerShell
 Retrieve the definition of a role

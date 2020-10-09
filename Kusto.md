@@ -1,6 +1,4 @@
 # Kusto Query Language
-## Syntax
-#### `project` operator
 Select columns to include, rename, or drop
 ```kusto
 T
@@ -10,11 +8,9 @@ T
     C=strcat("-",tostring(C)), // Calculate a new column C from the old C
     B=2*B                      // Calculate a new column B from the old B
 ```
-## Tasks
-
-Table:Movies
-id    | title               | director  | year | length_minutes
-:---  | :---                | :---      | :--- | :---
+## Examples
+id    | title               | director        | year | length_minutes
+:---  | :---                | :---            | :--- | :---
 1     | Toy Story           | John Lasseter   | 1995 | 81
 2     | A Bug's Life        | John Lasseter   | 1998 | 95
 3     | Toy Story 2         | John Lasseter   | 1999 | 93

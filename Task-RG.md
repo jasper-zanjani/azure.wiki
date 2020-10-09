@@ -1,3 +1,9 @@
+AZ-103 | AZ-104 | Topics
+:--- | :--- | :---
+[<code>1.3</code>](Azure-exams#13-manage-resource-groups "Manage resource groups") | - | [Resource groups](Resource-Groups)
+
+# Tag
+## PowerShell
 Tag a resource group with no existing tags
 ```powershell
 Set-AzResourceGroup -Name hrgroup -Tag @{CostCode=1001; Environment=Production}
@@ -34,4 +40,13 @@ Retrieve resources with a specific tag
 Retrieve resources based on a tag name but no value
 ```powershell
 (Get-AzResource -TagName CostCode).Name
+```
+# Delete
+## PowerShell
+```powershell
+Remove-AzResourceGroup -Name $resourceGroup
+```
+## Azure CLI
+```sh
+az group delete --name $resourceGroup
 ```

@@ -1,6 +1,5 @@
 - [Querying command output](#querying-command-output)
 - [Invoke a command on a VM](#invoke-a-command-on-a-vm)
-- [Install DevOps CLI](#install-devops-cli)
 - [Display help for Azure Devops extension](#display-help-for-azure-devops-extension)
 - [Display help for a command group](#display-help-for-a-command-group)
 - [Create a pipeline interactively](#create-a-pipeline-interactively)
@@ -28,8 +27,6 @@ Available values for **command-id** can be enumerated:
 ```sh
 az vm run-command list
 ```
-
-
 #### Display help for Azure Devops extension
 ```sh
 az devops -h

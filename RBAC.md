@@ -20,10 +20,9 @@ RBAC roles can be used to grant rights to 2 types of principals:
   1. **User principal**: identity associated with a user or group of users.
   2. **Service principal**: identity associated with an application.
 
-
 RBAC roles can also be applied to a subscription through **Management Groups**, which represent the recommended practice for ensuring consistent application of tenant-wide security. Management groups form a hierarchy where each child inherits policy from its single parent while having additional controls. There is a single Management Group at the root of the hierarchy, associated with the Azure AD tenant (which is associated, in turn, with a subscription) that cannot be moved or deleted. 
 
-### RBAC roles
+### Roles
 There are more than **seventy** built-in RBAC roles, of which **four** are considered foundational:
 - **Owner** has full access to all resources and **can** delegate access. Service Administrator and Co-Administrators are assigned this role at the subscription scope.
 - **Contributor** can create and manage all resources, but **cannot** delegate access.
