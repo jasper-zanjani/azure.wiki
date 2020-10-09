@@ -1,5 +1,4 @@
-Provisioning a Windows Server Core VM
-
+# Provision a Windows Server Core VM
 ## Azure PowerShell
 ```powershell
 # Create a VNet with a subnet
@@ -26,6 +25,7 @@ Add-AzVMNetworkInterface -VM $vm -NetworkInterface $nic
 # No `-Name`, since we set `-VMName` when initializing the PSVirtualMachine object with `New-AzVMConfig`
 New-AzVM -AsJob -VM $vm -Location "East US" -ResourceGroupName "RG" 
 ```
+
 ## Azure CLI
 ```sh
 az vm create -n Socrates -g RG -l "East US" --image MicrosoftWindowsServer:WindowsServer:2016-Datacenter-Server-Core:2016.127.20190603 --admin-username aztestadmin --admin-password $password --nics socrates-nic

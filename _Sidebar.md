@@ -3,19 +3,21 @@
 ## Topics
 - [Access and permissions](Access)
   - [Classic](Access#classic)
-  - [RBAC](Access#rbac)
+  - [RBAC](RBAC)
+  - [Azure AD](Azure-AD)
 - [DNS](Azure-DNS)
-- [Azure Resource Manager][ARM]
+- [ARM][ARM]
   - [Deployment](Task-Deploy-ARM)
   - [Configure IIS using Custom Script Extension](Task-Enable-IIS)
+- [RBAC](RBAC)
 ## :hammer_and_wrench: Tasks
 - [Assign RBAC roles](Task-Assign-roles)
 - [Elevate permissions as Azure AD Global Admin](Task-Elevate-permissions)
 - [Provisioning a VM](Task-Provision-VM)
-- [Deploy an ARM template](Task-Deploy-ARM)
-- [Create a VNet and subnet](Task-VNet)
-- [Create a VM](Task-VM)
-- [Create a VPN](Task-VPN)
+- [ARM](Task-Deploy-ARM)
+- [VNet](Task-VNet)
+- [VM](Task-VM)
+- [VPN](Task-VPN)
 ---
 ## Imported from notes
 - [Alerts](Alerts)

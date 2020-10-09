@@ -8,27 +8,28 @@
 #### Querying command output
 Use `--query` to execute a **JMESPath** query on the results of commands. 
 #### Invoke a command on a VM
+Run a shell script, `$script` can be supplied inline
 ```sh
-# Run a shell script, `$script` can be supplied inline
 az vm run-command invoke --command-id RunShellScript --scripts $script
-
-# Parameters can be passed to the script argument
-az vm run-command invoke --command-id RunShellScript --scirpts 'echo $1 $2' --parameters hello world
-
-# Run a PowerShell script
+```
+Parameters can be passed to the script argument
+```sh
+az vm run-command invoke --command-id RunShellScript --scripts 'echo $1 $2' --parameters hello world
+```
+Run a PowerShell script
+```sh
 az vm run-command invoke --command-id RunPowerShellScript -n Socrates -g RG 
-
-# Run a script file
+```
+Run a script file
+```sh
 az vm run-command invoke --command-id RunPowerShellScript -n Socrates -g RG --scripts @script.ps1 --parameters 'arg1=somefoo' 'arg2=somebar'
 ```
 Available values for **command-id** can be enumerated:
 ```sh
 az vm run-command list
 ```
-#### Install DevOps CLI
-```sh
-az extension add --name azure-devops
-```
+
+
 #### Display help for Azure Devops extension
 ```sh
 az devops -h
