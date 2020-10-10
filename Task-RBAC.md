@@ -1,27 +1,31 @@
-AZ-103 | AZ-104 | Topic
-:--- | :--- | :---
-[<code>1.4</code>](AZ-103#14-manage-rbac "Manage RBAC") | [<code>1.2</code>](AZ-104#12-manage-rbac "Manage RBAC") | [RBAC](RBAC)
+AZ-103 | AZ-104 | Topic | Sources
+:--- | :--- | :--- | :---
+[<code>1.4</code>](AZ-103#14-manage-rbac "Manage RBAC") | [<code>1.2</code>](AZ-104#12-manage-rbac "Manage RBAC") | [RBAC](RBAC) | AZ-103 p. 97
 
-- [Assign role](#assign-role)
+- [Create](#create)
   - [Portal](#portal)
   - [PowerShell](#powershell)
   - [Azure CLI](#azure-cli)
-- [Configure cost center quotas and tagging](#configure-cost-center-quotas-and-tagging)
+- [Remove](#remove)
+  - [Portal](#portal-1)
   - [PowerShell](#powershell-1)
   - [Azure CLI](#azure-cli-1)
+- [Configure cost center quotas and tagging](#configure-cost-center-quotas-and-tagging)
+  - [PowerShell](#powershell-2)
+  - [Azure CLI](#azure-cli-2)
 - [Elevate permissions](#elevate-permissions)
-  - [Portal](#portal-1)
+  - [Portal](#portal-2)
 
-# Assign role
+# Create
 Assign the Owner role to a user at the subscription scope <sup>[?](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/3-elevate-your-access-user-access-admin)</sup>
 ## Portal
 
 Assign a role to a user
-- Navigate to resource group > **Access Control (IAM)** > **Role Assignments** tab > **Add** > **Add Role Assignment**
-- Open **Subscription** > **Access Control (IAM)** > **Add Role Assignment**> select a **Role** > Select **target principal**
+- Navigate to resource group > Access Control (IAM) > Role Assignments tab > Add > Add Role Assignment
+- Open Subscription > Access Control (IAM) > Add Role Assignment> select a Role > Select target principal
 
 Remove a role assignment
-- Navigate to resource group > **Access Control (IAM)** > **Role Assignments** tab > Select one or more security principals > **Remove**
+- 
 
 1. **Access control (AIM)** pane > **Add** > **Add role assignment**
 2. Select a role in the **Role** dropdown and a user in the **Select** field. Then **Save**
@@ -35,6 +39,27 @@ New-AzRoleAssignment -SignInName rbacuser@example.com -RoleDefinitionName "Owner
 ## Azure CLI
 ```sh
 az role assignment create --assignee rbacuser@example.com --role "Owner" --subscription <subscription_name_or_id>
+```
+# Remove
+## Portal
+Navigate to resource group > **Access Control (IAM)** > **Role Assignments** tab > Select one or more security principals > **Remove**
+## PowerShell
+```powershell
+Remove-AzRoleAssignment -SignInName $u -ResourceGroupName $rg -RoleDefinitionName "Virtual Machine Contributor" 
+```
+Azure AD group
+```powershell
+$g = Get-AzADGroup -SearchString "Cloud Admins"
+Remove-AzRoleAssignment -ObjectId $g.Id -ResourceGroupName $rg -RoleDefinitionName "Virtual Machine Contributor" 
+```
+## Azure CLI
+```sh
+az role assignment delete --assignee $u --resource-group $rg --role "Virtual Machine Contributor" 
+```
+Azure AD group
+```sh
+g=$(az ad group list --query "[?displayName=='Cloud Admins'].objectId" -o tsv)
+az role assignment delete --role "Virtual Machine Contributor" -–assignee-object-id $g --resource-group $rg
 ```
 
 # Configure cost center quotas and tagging
@@ -103,6 +128,7 @@ az role assignment create --role "Virtual Machine Contributor" --assignee-object
 ```
 
 # Elevate permissions
+For [Azure AD](Azure-AD) Global Administrators who want to temporarily elevate permissions 
 ## Portal
 1. Sign into Azure portal as an Azure AD Global Administrator.<sup>[?](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/4-exercise-elevate-permissions)</sup>
 2. Navigate to **Azure Active Directory** > **Properties**. At the bottom of the page, under "Access management for Azure resources" click **Yes** then **Save**.

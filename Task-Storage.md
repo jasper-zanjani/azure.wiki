@@ -70,3 +70,28 @@ Get-AzVirtualNetworkSubnetConfig -Name VSUBNET01
 Add-AzStorageAccountNetworkRule -ResourceGroupName VNET01 -Name Storage01 -VirtualNetworkResourceId $subnet.Id
 Update-AzStorageAccountNetworkRuleSet -ResourceGroupName RG01 -Name STORAGE01 -Bypass Azure.Services
 ```
+# Renew storage account keys
+p. 114
+## PowerShell
+```powershell
+New-AzStorageAccountKey
+```
+## Azure CLI
+```sh
+az storage account keys renew
+```
+
+# Troubleshoot Azure File Sync
+Several procedures to be used when Azure File Sync is having issues
+
+Collect logs to troubleshoot issues with Azure File Sync agent installation
+```
+StorageSyncAgent.msi /l*v AFSInstaller.log
+```
+
+Remove the server from registered sync group
+Error message "This server is already registered during registration"
+```powershell
+Import-Module "C:\Program Files\Azure\StorageSyncAgent\StorageSync.Management.ServerCmdlets.dll"
+Reset-StorageSyncServer
+```

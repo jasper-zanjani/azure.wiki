@@ -1,45 +1,41 @@
-AZ-103 | AZ-104 | Topics
-:--- | :--- | :---
-[<code>1.3</code>](Azure-exams#13-manage-resource-groups "Manage resource groups") | - | [Resource groups](Resources#resource-groups)
+:point_right: [Manage Azure Resource Manager resource groups by using Azure PowerShell](https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/manage-resource-groups-powershell)
 
-# Tag
+:point_right: [Manage Azure Resource Manager resource groups by using Azure CLI](https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/manage-resource-groups-cli)
+
+- [Create](#create)
+  - [PowerShell](#powershell)
+  - [Azure CLI](#azure-cli)
+- [Read](#read)
+  - [PowerShell](#powershell-1)
+  - [Azure CLI](#azure-cli-1)
+- [Delete](#delete)
+  - [PowerShell](#powershell-2)
+  - [Azure CLI](#azure-cli-2)
+
+
+# Create
 ## PowerShell
-Tag a resource group with no existing tags
 ```powershell
-Set-AzResourceGroup -Name hrgroup -Tag @{CostCode=1001; Environment=Production}
+New-AzResourceGroup -Name rg -Location westus
 ```
-Tag a resource group with existing tags
-```powershell
-$tags = (Get-AzResourceGroup -Name hrgroup).Tags
-$tags.Add("Owner", "user@contoso.com")
-Set-AzResourceGroup -Tag $tags -Name hrgroup
+## Azure CLI
+```sh
+az group create --name rg --location westus
 ```
-Tag a resource with no existing tags
+# Read
+## PowerShell
 ```powershell
-$r = Get-AzResource -ResourceName hrvm1 -ResourceGroupName hrgroup
-Set-AzResource -Tag @{ CostCode="1001"; Environment="Production" } -ResourceId $r.ResourceId -Force
+Get-AzResourceGroup
+
+# Just one
+Get-AzResourceGroup -Name rg
 ```
-Tag a resource with existing tags
-```powershell
-$r = Get-AzResource -ResourceName hrvm1 -ResourceGroupName hrgroup
-$r.Tags.Add("Owner", "user@contoso.com")
-Set-AzResource -Tag $r.Tags -ResourceId $r.ResourceId -Force
-```
-Remove tags from a resource group
-```powershell
-Set-AzResourceGroup -Tag @{} -Name hrgroup
-```
-Retrieve resource groups with a specific tag
-```powershell
-(Get-AzResourceGroup -Tag @{ Owner="user@contoso.com" }).ResourceGroupName
-```
-Retrieve resources with a specific tag
-```powershell
-(Get-AzResource -Tag @{ Owner="user@contoso.com"}).Name
-```
-Retrieve resources based on a tag name but no value
-```powershell
-(Get-AzResource -TagName CostCode).Name
+## Azure CLI
+```sh
+az group list
+
+# Just one
+az group show --name rg
 ```
 # Delete
 ## PowerShell

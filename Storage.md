@@ -1,3 +1,7 @@
+AZ-103 | AZ-104 | :hammer_and_wrench: Tasks
+:--- | :---  | :---
+[<code>2.1</code>](AZ-103#21-create-and-configure-storage-accounts "Create and configure storage accounts") | [<code>2.1</code>](AZ-104#21-manage-storage-accounts "Manage storage accounts") | -
+
 4 storage services provided within each storage account:
 1. **Blobs** provides a highly scalable service for storing arbitrary data objects, such as text or binary data
 2. **Tables** provides a NoSQL-style store for storing structured data. Tables in Azure storage do not require a fixed schema, thus different entries in the same table can have different fields
@@ -52,9 +56,11 @@ For blob storage only, an additional access control is available. By default, no
 Configure service endpoints (Portal)
 1. Specify `Microsoft.Storage` in the service endpoint settings of the VNet subnet
 2. Configure which VNets can access a particular storage account
-### 2.1c: Manage access keys
-Access keys grant full access to all data in all services of a storage account and represent the simplest and most powerful control over access. Access keys are typically used by applications for access to Azure storage, either through a **Shared Access Signature (SAS)** token or directly accessing the storage itself with the name and key.\ 
-Access keys can be regenerated using the Portal or CLI tools (`New-AzStorageAccountKey` or `az storage account keys renew`)
+
+## Keys
+Access keys grant full access to all data in all services of a storage account and represent the simplest and most powerful control over access. Access keys are typically used by applications for access to Azure storage, either through a **Shared Access Signature (SAS)** token or directly accessing the storage itself with the name and key.
+
+
 #### 2.1c.01:
 Access storage account name and key (Portal)
 1. Open storage account
@@ -368,17 +374,3 @@ Specify name of sync group in dialog after creating an Azure File Sync (2.3b.1)
 Add endpoints to Azure File Sync Group (Portal)
 1. Register a server to the sync group by installing **Azure File Sync agent** on each server. When installing, you sign in with your subscription's credentials, then register the server by providing the Subscription, Resource Group, and Storage Sync Service names.
 2. Click **Add Server Endpoint**. This will display a dropdown of all servers with the agent installed and associated with the sync service.
-### 2.3d: Troubleshoot Azure File Sync
-Several procedures to be used when Azure File Sync is having issues
-#### 2.3d.01:
-Collect logs to troubleshoot issues with Azure File Sync agent installation
-```
-StorageSyncAgent.msi /l*v AFSInstaller.log
-```
-#### 2.3d.02:
-Remove the server from registered sync group
-Error message "This server is already registered during registration"
-```powershell
-Import-Module "C:\Program Files\Azure\StorageSyncAgent\StorageSync.Management.ServerCmdlets.dll"
-Reset-StorageSyncServer
-```

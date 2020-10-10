@@ -1,21 +1,23 @@
 ![](img/arm.png)
 **Azure Resource Manager (ARM)** is the interface for managing and organizing cloud resources. <sup>[?](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/2-define-templates)</sup> 
 
-An ARM **template** is a JSON file that precisely defines all ARM resources in a deployment. An ARM template can be deployed into a resource group as a single operation.
+An ARM **template** is a JSON file that precisely defines all ARM [resources](Resources) in a deployment. An ARM template can be deployed into a [resource group](Resources#resource-groups) as a single operation.
 
 ARM templates are typically adapted from existing **Azure Quickstart** templates, which are contributed by the community and hosted on a [gallery](https://azure.microsoft.com/resources/templates). The **Azure Resource Manager Visualizer** assists users in seeing what the template will do before actually deploying.
 
 The **Custom Script Extension** is a way to run scripts on Azure VMs and represents one of the ways to automate configuration of new deployments. <sup>[?](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/5-add-a-resource?pivots=windows-cloud)</sup>
 
 ## Structure
-An ARM template can have the following sections.
+A template **must** have at least the following sections.
 - `$schema`
 - `contentVersion`
-- [`parameters`](#parameters): `pre.arm-params`
-- [`variables`](#variables "Make templates easier to maintain") `pre.arm-vars`
-- [`functions`](#functions) `pre.arm-funcs`
-- [`resources`](#resources "Contains definitions of the deployment's resources") `pre.arm-rsrc`
-- [`outputs`](#outputs) `pre.arm-outs`
+- [`resources`](#resources "Contains definitions of the deployment's resources")
+
+A template may have the following optional sections
+- [`parameters`](#parameters)
+- [`variables`](#variables "Make templates easier to maintain")
+- [`functions`](#functions)
+- [`outputs`](#outputs)
 
 ```json
 {

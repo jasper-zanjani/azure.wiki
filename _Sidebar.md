@@ -16,6 +16,7 @@
 - [DNS](Azure-DNS)
 - [Monitoring](Monitoring)
 - [RBAC](RBAC)
+- [Services](Services)
 - [Storage](Storage)
 - [Subscriptions](Subscriptions)
 - [VMs](VM)
@@ -23,29 +24,6 @@
 - [VNets](VNet)
   - [NSG](NSG)
 - [Web apps](Web-apps)
-
-## Azure features and services
-- [Azure AD](Azure-AD)
-- [Azure App Service](App-Service)
-- [Azure Backup](Azure-Backup)
-- [Azure CDN](Azure-CDN)
-- Azure Container Instances
-- [Azure DevOps](Azure-Devops)
-- [Azure DNS](Azure-DNS)
-- [Azure Import/Export](Azure-Import-Export)
-- Azure Kubernetes Service
-- Azure Load Balancing
-- [Azure Policy](Azure-Policy)
-- [Kusto query language](Kusto)
-- [Network Performance Monitor](NPM)
-  - Performance Monitor
-  - Service Connectivity Monitor
-  - ExpressRoute
-- [Network Watcher](Network-Watcher)
-  - IP Flow Verify
-  - Next Hop
-  - Packet Capture
-  - Network Topology
 
 ## :hammer_and_wrench: Tasks
 - [ARM](Task-ARM)
