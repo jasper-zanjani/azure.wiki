@@ -8,6 +8,10 @@
 - [Firewall](#firewall)
   - [PowerShell](#powershell-2)
   - [Command-prompt](#command-prompt)
+- [Configure a VM for backup](#configure-a-vm-for-backup)
+  - [PowerShell](#powershell-3)
+- [Invoking a command on a VM](#invoking-a-command-on-a-vm)
+  - [PowerShell](#powershell-4)
 
 # Find Marketplace image
 ## PowerShell
@@ -100,4 +104,16 @@ New-NetFirewallRule -DisplayName "WinRMHTTPS" -Direction Inbound -LocalPort 5986
 ```cmd
 netsh advfirewall firewall add rule name=WinRMHTTP dir=in action=allow protocol=TCP localport=5985
 netsh advfirewall firewall add rule name=WinRMHTTPS dir=in action=allow protocol=TCP localport=5986
+```
+# Configure a VM for backup
+## PowerShell
+```powershell
+$t = Get-AzRecoveryServicesVault -Name t1
+Set-AzRecoveryServicesBackupProperties -Vault $t -BackupStorageRedundancy GeoRedundant 
+```
+# Invoking a command on a VM
+## PowerShell
+`Invoke-AzVMRunCommand` requires only a single option: `-CommandId`. You can pass along a script containing predefined commands using the named parameter `-ScriptPath`, but the value for `-CommandId` must be `RunPowerShellScript`. Unlike `Invoke-Command`, there is no way to define commands inline.
+```powershell
+Invoke-AzVMRunCommand -ResourceGroupName RG -VMName VM -CommandId 'RunPowerShellScript' -ScriptPath C:\injectedscript.ps1
 ```

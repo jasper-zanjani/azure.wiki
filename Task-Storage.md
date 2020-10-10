@@ -58,3 +58,15 @@ $sc = New-AzureStorageContainer -Name logs
 ```powershell
 Set-AzStorageAccount -ResourceGroupName RG -Name $accountName -AccessTier Cool -Force
 ```
+# Ensure App Services, backup vault, and event hub have access to a storage account
+## PowerShell
+```powershell
+Get-AzVirtualNetwork -ResourceGroupName RG01 -Name VNET01 |
+Set-AzVirtualNetworkSubnetConfig -NAme VSUBNET01 -AddressPrefix 10.0.0.0/24 -ServiceEndpoint Microsoft.Storage |
+Set-AzVirtualNetwork
+
+$subnet = Get-AzVirtualNetwork -ResourceGroupName RG01 -Name VNET01 |
+Get-AzVirtualNetworkSubnetConfig -Name VSUBNET01
+Add-AzStorageAccountNetworkRule -ResourceGroupName VNET01 -Name Storage01 -VirtualNetworkResourceId $subnet.Id
+Update-AzStorageAccountNetworkRuleSet -ResourceGroupName RG01 -Name STORAGE01 -Bypass Azure.Services
+```

@@ -1,6 +1,6 @@
 AZ-103 | AZ-104 | Topics
 :--- | :--- | :---
-[<code>1.3</code>](Azure-exams#13-manage-resource-groups "Manage resource groups") | - | [Resource groups](Resource-Groups)
+[<code>1.3</code>](Azure-exams#13-manage-resource-groups "Manage resource groups") | - | [Resource groups](Resources#resource-groups)
 
 # Tag
 ## PowerShell
