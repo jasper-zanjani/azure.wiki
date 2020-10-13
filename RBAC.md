@@ -78,7 +78,7 @@ Classic subscription administrators have full access to a subcription. They can 
 
 Current assignments for classic admins can be seen in the **Properties blade** of a subscription in Azure Portal. Co-Administrator assignments can be added by opening the **Access Control (IAM)** blade of a subscription, then clicking the **Add co-administrator** button.
 
-RBAC roles are supported only by Azure Portal and the ARM APIs. Access is applied to a **scope**, which includes subscriptions, resource groups, or resources. Azure Policy can be applied at various **scopes**. For example, a policy applied to a subscription is said to be at the "subscription scope". Policy can also be applied to Management Groups, which is an additional scope above subscription. In this way, several subscriptions can inherit a single policy through a Management Group.
+RBAC roles are supported only by Azure Portal and the ARM APIs. Access is applied to a **scope**, which includes subscriptions, resource groups, or resources: a policy applied to a subscription is said to be at the "subscription scope". Policy can also be applied to Management Groups, which is an additional scope above subscription. In this way, several subscriptions can inherit a single policy through a Management Group.
 
 There is a built-in role named **Resource Policy Contributor**, which includes access to most Policy operations and should be considered privileged.
 

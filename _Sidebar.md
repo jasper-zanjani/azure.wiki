@@ -16,6 +16,10 @@
 - [DNS](Azure-DNS)
 - [Monitoring](Monitoring)
   - [Alerts](Alerts)
+- Networking
+  - [Network Security Groups](NSG)
+  - [Network Watcher](Network-Watcher)
+  - [VNets](VNet)
 - [RBAC](RBAC)
 - [Resources](Resources)
 - [Services](Services)
@@ -23,6 +27,4 @@
 - [Subscriptions](Subscriptions)
 - [VMs](VM)
   - [VMSS](VMSS)
-- [VNets](VNet)
-  - [NSG](NSG)
 - [Web apps](Web-apps)

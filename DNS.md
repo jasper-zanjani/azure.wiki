@@ -1,67 +1,84 @@
 - [Notes](#notes)
 - [Tasks](#tasks)
-  - [Create DNS zones and records](#create-dns-zones-and-records)
+  - [DNS zone](#dns-zone)
+    - [Create](#create)
       - [PowerShell](#powershell)
       - [Azure CLI](#azure-cli)
-  - [Configure custom DNS settings](#configure-custom-dns-settings)
+  - [DNS record](#dns-record)
+    - [Create empty A record](#create-empty-a-record)
       - [PowerShell](#powershell-1)
       - [Azure CLI](#azure-cli-1)
+    - [Create multiple records](#create-multiple-records)
+      - [PowerShell](#powershell-2)
+      - [Azure CLI](#azure-cli-2)
+    - [Remove](#remove)
+      - [PowerSehll](#powersehll)
+      - [Azure CLI](#azure-cli-3)
+    - [Read](#read)
+      - [PowerShell](#powershell-3)
+      - [Azure CLI](#azure-cli-4)
+  - [Configure custom DNS settings](#configure-custom-dns-settings)
+      - [PowerShell](#powershell-4)
+      - [Azure CLI](#azure-cli-5)
 
 # Notes
 Azure DNS supports private zones, which provide name resolution for VMs on a VNet and between VNets without having to create a custom DNS solution.
 
 # Tasks
-## Create DNS zones and records
+## DNS zone
+### Create
 #### PowerShell
-Create a DNS zone
 ```powershell
 New-AzDnsZone -Name examref.com -ResourceGroupName ExamRefRG
 ```
-Create a record set containing a single record
+#### Azure CLI
+```sh
+az network dns zone create --name examref.com --resource-group ExamRefRG
+```
+## DNS record
+### Create empty A record
+#### PowerShell
 ```powershell
 New-AzDnsRecordSet -Name www -RecordType A -ZoneName examref.com -ResourceGroupName ExamRefRG -Ttl 3600 -DnsRecords (New-AzDnsRecordConfig -IPv4Address "1.2.3.4")
 ```
-Create a record set at the zone apex containing multiple records
+#### Azure CLI
+```sh
+az network dns record-set a create --name www --zone-name examref.com --resource-group ExamRefRG --ttl 3600
+```
+### Create multiple records
+#### PowerShell
 ```powershell
 $records = @()
 $records += New-AzDnsRecordConfig -IPv4Address "1.2.3.4"
 $records += New-AzDnsRecordConfig -IPv4Address "5.6.7.8"
 New-AzDnsRecordSet -Name "@" -RecordType A -ZoneName examref.com -ResourceGroupName ExamRefRG -Ttl 3600 -DnsRecords $records
 ```
-Add a new record to and remove an existing record from an existing record set
+#### Azure CLI
+```sh
+az network dns record-set a add-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 1.2.3.4
+az network dns record-set a add-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 5.6.7.8
+```
+### Remove
+#### PowerSehll
 ```powershell
 $recordset = Get-AzDnsRecordSet -Name www -RecordType A -ZoneName examref.com -ResourceGroupName ExamRefRG
 Add-AzdnsRecordConfig -RecordSet $recordset -IPv4Address "5.6.7.8"
 Remove-AzDnsRecordConfig -RecordSet $recordset -IPv4Address "1.2.3.4"
 Set-AzDnsRecordSet -RecordSet $recordset
 ```
-View records
+#### Azure CLI
+```sh
+az network dns record-set a remove-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 1.2.3.4
+```
+### Read
+#### PowerShell
 ```powershell
 Get-AzDnsRecordSet -ZoneName examref.com -ResourceGroupName ExamRefRG
 ```
 #### Azure CLI
-Create a DNS zone
-```sh
-az network dns zone create --name examref.com --resource-group ExamRefRG
-```
-Create an empty record set of type A
-```sh
-az network dns record-set a create --name www --zone-name examref.com --resource-group ExamRefRG --ttl 3600
-```
-Add A records to the above record set
-```sh
-az network dns record-set a add-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 1.2.3.4
-az network dns record-set a add-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 5.6.7.8
-```
-Remove an A record from the record set
-```sh
-az network dns record-set a remove-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 1.2.3.4
-```
-View records
 ```sh
 az network dns record-set list --zone-name examref.com --resource-group ExamRefRG -o table 
 ```
-
 ## Configure custom DNS settings
 #### PowerShell
 Create a virtual network with custom DNS settings

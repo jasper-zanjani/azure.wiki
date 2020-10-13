@@ -54,16 +54,9 @@ $vnet1gw = New-AzVirtualNetworkGateway -Name VNet1-GW -ResourceGroupName $rg -Lo
 Create gateway subnets in VNet2 and VNet3
 ```sh
 az network vnet subnet create --name GatewaySubnet --vnet-name VNet1 --resource-group ExamRefRG --address-prefixes 10.1.1.0/27
-```
-Create public IP addresses for use by VPN gateway
-```sh
 az network public-ip create --name VNet1-GW-IP --resource-group ExamRefRG --location NorthEurope
-```
-Create VPN gateway in VNet1
-```sh
 az network vnet-gateway create --name VNet1-GW --resource-group ExamRefRG --gateway-type vpn --sku VpnGw1 --vpn-type RouteBased --vnet VNet1 --public-ip-addresses VNet1-GW-IP --location NorthEurope
 ```
-
 ## Create a VPN gateway and VNet peering
 #### PowerShell
 Create gateway subnets in VNet2 and VNet3
@@ -115,7 +108,6 @@ Create connections between VPN gateways
 az network vpn-connection create --name VNet2-to-VNet3 --resource-group ExamRefRG --vnet-gateway1 VNet2-GW --vnet-gateway2 VNet3-GW --shared-key secretkey123 --location NorthEurope
 az network vpn-connection create --name VNet3-to-VNet2 --resource-group ExamRefRG --vnet-gateway1 VNet3-GW --vnet-gateway2 VNet2-GW --shared-key secretkey123 --location WestEurope
 ```
-
 ## Use VPN Troubleshoot
 #### PowerShell
 Get the Network Watcher resource

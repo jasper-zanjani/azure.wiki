@@ -1,4 +1,5 @@
 - [Notes](#notes)
+  - [Azure File Service](#azure-file-service)
 - [Tasks](#tasks)
   - [Storage account](#storage-account)
     - [Create](#create)
@@ -114,13 +115,15 @@ Options that must be selected when creating a storage account:
 
 **Azure File Sync** extends Azure File Service to allow on-premises file services to be extended to Azure while maintaining performance and compatibility.
 
+## Azure File Service
+- AZ-103: [<code>2.3</code>](AZ-103#23-configure-azure-files "Configure Azure files")
+- AZ-104: [<code>2.3</code>](AZ-104#23-configure-azure-files-and-azure-blob-storage "Configure Azure files and Azure blob storage")
 **Azure File Service** allows you to create one or more file shares in the cloud (up to 5 TB per share), similar to a regular Windows File Server. It supports the SMB protocol, so you can connect directly to a file share from outside of Azure, if traffic to port 445 is allowed through the LAN and ISP. It can also be mapped within Windows.
 
 Use cases:
 - Replace on-premises file servers
 - Easily replicate data on-premises to make it available during lift-and-shift migrations
 - Simply cloud development and management
-
 
 Storage accounts are managed through **Azure Resource Manager** and management operations are authenticated and authorized using **Azure Active Directory**. Every storage account service exposes its own Internet-facing endpoint, which must be secured in one of several ways.
 
@@ -239,6 +242,7 @@ Specify name of sync group in dialog after creating an Azure File Sync
 ## Blobs
 ### Create
 #### Azure CLI
+AZ-103: p. 133
 ```sh
 az storage blob upload --container-name $containerName --account-name $accountName --account-key $accountKey --file $file --name $blobName
 ```
@@ -325,7 +329,7 @@ az storage container create --account-name $storageaccount --name $containername
 #### PowerShell
 ```powershell
 Get-AzVirtualNetwork -ResourceGroupName RG01 -Name VNET01 |
-Set-AzVirtualNetworkSubnetConfig -NAme VSUBNET01 -AddressPrefix 10.0.0.0/24 -ServiceEndpoint Microsoft.Storage |
+Set-AzVirtualNetworkSubnetConfig -Name VSUBNET01 -AddressPrefix 10.0.0.0/24 -ServiceEndpoint Microsoft.Storage |
 Set-AzVirtualNetwork
 
 $subnet = Get-AzVirtualNetwork -ResourceGroupName RG01 -Name VNET01 |
@@ -334,7 +338,7 @@ Add-AzStorageAccountNetworkRule -ResourceGroupName VNET01 -Name Storage01 -Virtu
 Update-AzStorageAccountNetworkRuleSet -ResourceGroupName RG01 -Name STORAGE01 -Bypass Azure.Services
 ```
 ## Renew storage account keys
-p. 114
+AZ-103 p. 114
 #### PowerShell
 ```powershell
 New-AzStorageAccountKey
@@ -397,13 +401,7 @@ Import data
 1. Install Azure Import/Export tool
 2. Prepare drives and copy data to drives. Specify destination storage account key, BitLocker key (available from Portal), and log directory, among other parameters, in the first session
 ```cmd
-WAImportExport.exe PrepImport \
-  /j:JournalFile \
-  /id:SessionId \
-  /logdir:LogDirectory \
-  /t:SourceDriveLetter \
-  /srcdir/SourceFolder \
-  /dstdir:DestinationPath
+WAImportExport.exe PrepImport /j:JournalFile /id:SessionId /logdir:LogDirectory /t:SourceDriveLetter /srcdir/SourceFolder /dstdir:DestinationPath
 ```
 3. Create an import job through the Portal
 #### Portal
@@ -435,16 +433,16 @@ Connect to and mount an Azure File Share (Windows File Explorer)
 ```cmd
 net use x \\erstandard01.file.core.windows.net\logs /u:AZURE\erstandard01 <accessKey>
 ```
+Automatically reconnect after reboot in Windows
+```
+cmdkey /add:storageAccountName.file.core.windows.net /user:AZURE\storageAccountName /pass:storageAccountKey
+```
 #### PowerShell
 ```powershell
 $storageKey = (Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageNAme).Value[0]
 $acctKey = ConvertTo-SecureString -String $storageKey -AsPlainText -Force
 $credential = New-Object System.Management.Automation.PSCredential -ArgumentList "Azure\$storageName", $acctKey
 New-PSDrive -Name "Z" -PSProvider FileSystem -Root "\\$storageName.file.core.windows.net\$shareName" -Credential $credential
-```
-Automatically reconnect after reboot in Windows
-```
-cmdkey /add:storageAccountName.file.core.windows.net /user:AZURE\storageAccountName /pass:storageAccountKey
 ```
 ### Mount locally (Linux)
 Mounting to `/logs`

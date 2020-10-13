@@ -9,50 +9,23 @@
 # Tasks
 ## Create an Azure load balancer
 #### PowerShell
-Variables
 ```powershell
 $rgName = "ExamRefRG"
 $location = "West Europe"
-```
-Create Public IP
-```powershell
 $publicIP = New-AzPublicIpAddress -Name ExamRefLB-IP -ResourceGroupName $rgNAme -Location $location -AllocationMethod Static 
-```
-Create frontend IP configuration
-```powershell
 $frontendIP = New-AzLoadBalancerFrontendIpConfig -Name ExamRefFrontEnd -PublicIpAddress $publicIP
-```
-Create backend pool
-```powershell
 $beAddressPool = New-AzLoadBalancerBackendAddressPoolConfig -Name ExamRefBackEndPool
-```
-Create HTTP Probe
-```powershell
 $healthProbe = New-AzLoadBalancerProbeConfig -Name -RequestPath '/' -Protocol http -Port 80
-```
-Create load balancer rule
-```powershell
+
 $lbrule = New-AzLoadBalancerRuleConfig -Name -FrontendIpConfiguration $frontendIP -BackendAddressPool $beAddressPool -Probe $healthProbe -Protocol Tcp -FrontendPort 80 -BackendPort 80
-```
-Create load balancer
-```powershell
 $lb = New-AzLoadBalancer -ResourceGroupName -Name -Location -FrontendIpConfiguration $frontendIP -LoadBalancingRule $lbrule -BackendAddressPool $beAddressPool -Probe $healthProbe
 ```
 #### Azure CLI
-Create Public IP
 ```sh
 az network public-ip create --name ExamRefLB-IP --resource-group ExamRefRG --location --allocation-method Static
-```
-Create load balancer
-```sh
 az network lb create --name ExamRefLB --resource-group ExamRefRG --location --backend-pool-name ExamRefBackEndPool --frontend-ip-name ExamRefFrontEnd --public-ip-address ExamRefLB-IP
-```
-Create HTTP Probe
-```sh
 az network lb probe create --resource-group ExamRefRG --name HealthProbe --lb-name ExamRefLB --protocol http --port 80 --path / --interval 5 --threshold 
-```
-Create load balancer rule
-```sh
+
 az network lb rule create --name ExamRefRule --lb-name ExamRefLB --resource-group ExamRefRG --protocol Tcp --frontend-port 80 --backend-port 80 --frontend-ip-name ExamRefFrontEnd --backend-pool-name ExamRefBackEndPool --probe-name HealthProbe
 ```
 ## Modify existing load balancer
