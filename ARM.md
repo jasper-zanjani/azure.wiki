@@ -12,6 +12,7 @@
       - [Azure CLI](#azure-cli-1)
   - [Deploy template](#deploy-template)
       - [Azure CLI](#azure-cli-2)
+  - [ARM](#arm)
 
 # Notes
 ![](img/arm.png)

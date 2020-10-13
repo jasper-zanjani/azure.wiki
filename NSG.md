@@ -1,3 +1,12 @@
+- [Notes](#notes)
+- [Tasks](#tasks)
+  - [Create NSG](#create-nsg)
+      - [PowerShell](#powershell)
+      - [Azure CLI](#azure-cli)
+  - [View rules](#view-rules)
+      - [PowerShell](#powershell-1)
+      - [Azure CLI](#azure-cli-1)
+
 AZ-103 | AZ-104 | :hammer_and_wrench: Tasks
 :--- | :--- | :---
 [<code>4.4</code>](AZ-103#44-create-and-configure-a-nsg "Create and configure a NSG") | [<code>4.3</code>](AZ-104#43-secure-access-to-virtual-networks "Secure access to virtual networks") | [NSG](Task-NSG)

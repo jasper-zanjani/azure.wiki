@@ -1,9 +1,10 @@
-- [Create an Azure load balancer](#create-an-azure-load-balancer)
-  - [PowerShell](#powershell)
-  - [Azure CLI](#azure-cli)
-- [Modify existing load balancer](#modify-existing-load-balancer)
-  - [PowerShell](#powershell-1)
-  - [Azure CLI](#azure-cli-1)
+- [Tasks](#tasks)
+  - [Create an Azure load balancer](#create-an-azure-load-balancer)
+      - [PowerShell](#powershell)
+      - [Azure CLI](#azure-cli)
+  - [Modify existing load balancer](#modify-existing-load-balancer)
+      - [PowerShell](#powershell-1)
+      - [Azure CLI](#azure-cli-1)
 
 # Tasks
 ## Create an Azure load balancer

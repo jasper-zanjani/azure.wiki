@@ -1,3 +1,9 @@
+- [App Service](#app-service)
+  - [Web Apps](#web-apps)
+  - [Mobile Apps](#mobile-apps)
+  - [API Apps](#api-apps)
+  - [Logic Apps](#logic-apps)
+
 # App Service
 Each App Service resource is associated with one of the following **service plans**, which define the amount of resources available.
 - **Free/Shared**: uses a shared infrastructure with minimal storage. No options for deploying different staged versions, routing of traffic, or backups

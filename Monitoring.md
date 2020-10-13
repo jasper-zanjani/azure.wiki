@@ -1,7 +1,28 @@
+- [Notes](#notes)
+    - [1.2a: Configure diagnostic settings on resources](#12a-configure-diagnostic-settings-on-resources)
+      - [1.2a.1](#12a1)
+      - [1.2a.2](#12a2)
+      - [1.2a.3](#12a3)
+      - [1.2a.4](#12a4)
+      - [1.2a.5](#12a5)
+      - [1.2a.6](#12a6)
+      - [1.2a.7](#12a7)
+      - [1.2a.8](#12a8)
+    - [1.2b: Create and test alerts](#12b-create-and-test-alerts)
+      - [1.2b.01](#12b01)
+    - [1.2c: Analyze alerts across subscriptions](#12c-analyze-alerts-across-subscriptions)
+    - [1.2e Utilize log search query functions](#12e-utilize-log-search-query-functions)
+      - [1.2e.01](#12e01)
+      - [1.2e.02](#12e02)
+      - [1.2e.03:](#12e03)
+      - [1.2e.04:](#12e04)
+    - [1.2f Monitor for unused resources](#12f-monitor-for-unused-resources)
+
 AZ-103 | AZ-104 | Tasks
 :--- | :--- | :---
 [<code>1.2</code>](AZ-103#12-analyze-resource-utilization-and-consumption "Analyze resource utilization and consumption") | - | -
 
+# Notes
 A robust monitoring strategy implementing proactive notifications helps to increase uptime and optimize performance. Azure offers **Azure Monitor** and **Azure Advisor**.
 - **Azure Monitor** provides a single point of contact for both metrics and logs. 
 - **Azure Advisor** is a free, personalized guide to Azure best practices that provides recommendations to help you optimize resources.

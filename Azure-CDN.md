@@ -1,4 +1,3 @@
-#### CDN
 There are 4 products available within Azure CDN:
 1. Azure CDN Standard from Microsoft, which does not offer dynamic site acceleration (DSA) (cf. Azure Front Door Service)
 2. Azure CDN Standard from Akamai

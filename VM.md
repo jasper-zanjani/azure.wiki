@@ -72,12 +72,15 @@
       - [3.4d.02:](#34d02)
     - [3.4a: Manage VM Backups](#34a-manage-vm-backups)
     - [3.4d: Perform VM restore](#34d-perform-vm-restore)
+  - [VMSS](#vmss)
 - [Tasks](#tasks)
   - [Find Marketplace image](#find-marketplace-image)
       - [PowerShell](#powershell)
+  - [Display VMs](#display-vms)
+      - [Azure CLI](#azure-cli)
   - [Windows Server Core](#windows-server-core)
       - [Azure PowerShell](#azure-powershell)
-      - [Azure CLI](#azure-cli)
+      - [Azure CLI](#azure-cli-1)
   - [WinRM](#winrm)
       - [PowerShell](#powershell-1)
   - [Firewall](#firewall)
@@ -88,7 +91,14 @@
   - [Invoking a command on a VM](#invoking-a-command-on-a-vm)
       - [PowerShell](#powershell-4)
   - [Custom script extension](#custom-script-extension)
-      - [Azure CLI](#azure-cli-1)
+      - [Azure CLI](#azure-cli-2)
+  - [Provision a virtual machine scale set](#provision-a-virtual-machine-scale-set)
+      - [PowerShell](#powershell-5)
+      - [Azure CLI](#azure-cli-3)
+  - [Display status of VMs](#display-status-of-vms)
+      - [Azure CLI](#azure-cli-4)
+  - [Custom script extension](#custom-script-extension-1)
+      - [Azure CLI](#azure-cli-5)
 
 # Notes
 VMs represent Azure's **IaaS** product.
@@ -693,6 +703,8 @@ Restore access to files in Azure Backup
 2 methods to restore data after backing up a VM to Azure Backup:
   1. Restore a recovery point as a new VM
   2. Restore access to files only
+## VMSS
+**VM scale sets (VMSS)** support the ability to dynamically add and remove instances. By default, a VMSS supports up to 100 instances or up to 1000 instances if deployed with the property `singlePlacementGroup` set to false (called a **large-scale set**). A **placement group** is a concept similar to an availability set in that it assigns fault and upgrade domains. By default, a scale set consists of only a single placement group, but disabling this setting allows the scale set to be composed of multiple placement groups. If a custom image is used instead of one in the gallery, the limit is actually 300 instances.
 
 # Tasks
 ## Find Marketplace image
