@@ -210,63 +210,63 @@ New-AzVM -ResourceGroupName $resourceGroupName -Location $location -VM $vm
 ```
 #### 3.1a.03:
 Create an Azure VM (Azure CLI)
-```bash
+```sh
 # Login to Azure account
 az login
 ```
-```bash
+```sh
 # Create a new resource group 
 az group create --name $rgName --location $location
 ```
-```bash
+```sh
 # Identify available regions
 az account list-locations
 ```
-```bash
+```sh
 # Create a simple virtual machine
 vmName="myUbuntuVM"
 imageName="UbuntuLTS"
 az vm create --resource-group $rgName --name $vmName --image $imageName --generate-ssh-keys
 ```
-```bash
+```sh
 # Create a virtual network
 vnetName="ExamRefVNET"
 vnetAddressPrefix="10.0.0.0/16"
 az network vnet create --resource-group $rgName -n ExamRefVNET --address-prefixes $vnetAddressPrefix -l $location
 ```
-```bash
+```sh
 # Create a public IP address
 dnsRecord="examrefdns123123"
 ipName="ExamRefIP"
 az network public-ip create -n $ipName -g $rgName --allocation-method Dynamic --dns-name $dnsRecord -l $location
 ```
-```bash
+```sh
 # Create a network security group
 nsgName="webnsg"
 az network nsg create -n $nsgName -g $rgName -l $location
 ```
-```bash
+```sh
 # Create a network security group rule to allow SSH in
 az network nsg rule create -n SSH --nsg-name ... --priority 100 -g ... --access Allow --description "SSH Access" --direction Inbound --protocol Tcp --destination-address-prefix "*" --destination-port-range 22 --source-address-prefix "*" --source-port-range "*"
 ```
-```bash
+```sh
 # Create a network security group rule to allow HTTP in
 az network nsg rule create -n HTTP --nsg-name ... --priority 101 -g ... --access Allow --description "Web Access" --direction Inbound --protocol Tcp --destination-address-prefix "*" --destination-port-range 80 --source-address-prefix "*" --source-port-range "* 
 ```
-```bash
+```sh
 # Create a network interface
 nicname="WebVMNic1"
 az network nic create -n $nicname -g $rgName --subnet $Subnet1Name --network-security-group $nsgName --vnet-name $vnetName --public-ip-address $ipName -l $location
 ```
-```bash
+```sh
 # Retrieve a list of marketplace images
 az vm image list --all
 ```
-```bash
+```sh
 # Retrieve form factors available in each region
 az vm list-sizes --location ...
 ```
-```bash
+```sh
 # Create the VM
 imageName="Canonical:UbuntuServer:16.04-LTS:latest"
 vmSize="Standard_DS1_V2"
@@ -297,13 +297,13 @@ New-AzImage -Image $image -ImageName $imageName -ResourceGroupName $rgName
 ```
 #### 3.1a.06:
 Capture a managed VM image (Azure CLI)
-```bash
+```sh
 # Create a managed image
 rgName="Contoso"
 vmName="ImageVM"
 imageName="LinuxImage"
 ```
-```bash
+```sh
 # Deallocate the VM
 az vm deallocate --resource-group $rgName --name $vmName
 # Set the status of the VM to Generalized
@@ -322,7 +322,7 @@ $vm = Set-AzVMOSDisk -VM $vm -Name $osDiskName -VhdUri $osDiskUri -CreateOption 
 ```
 #### 3.1a.35:
 Specify a legacy unmanaged image for use in a new virtual machine (Azure CLI)
-```bash
+```sh
 az vm create --resource-group $rgName --name $vmName --image $osDiskUri --generate-ssh-keys
 ```
 #### 3.1a.36:
@@ -333,7 +333,7 @@ $vmConfig = Set-AzVMSourceImage -VM $vmConfig -Id $image.Id
 ```
 #### 3.1a.37:
 Specify a managed image for use in a new virtual machine (Azure CLI)
-```bash
+```sh
 az vm create -g $rgName -n $vmName --image $imageName
 ```
 ### 3.1b: Configuring high availability
@@ -356,13 +356,13 @@ New-AzavailabilitySet -ResourceGroupName $rgName -Name $avSetName -Location $loc
 ```
 #### 3.1b.03:
 Create an availability set (CLI)
-```bash
+```sh
 # Variables
 rgName="ExamRefRG"
 avSetName="WebAVSet"
 location="WestUS"
 ```
-```bash
+```sh
 # Create an availability set
 az vm availability-set create --name $avSetName --resource-group $rgName --platform-fault-domain-count 3 --platform-update-domain-count 10
 ```
@@ -387,7 +387,7 @@ Update-AzVM -VM $vm -ResourceGroupName $rgName
 ```
 #### 3.1c.02:
 Resizing a VM (Azure CLI)
-```bash
+```sh
 az vm list-vm-resize-options --resource-group $rgName --name $vmName --output table
 az vm resize --resource-group $rgName --name $vmName --size Standard_DS3_v2
 ```
@@ -405,18 +405,18 @@ Update-AzVM -ResourceGroupName $rgName -VM $vm
 #### 3.1e.03:
 Modify host cache setting on a managed virtual HD (Azure CLI)
 Variables
-```bash
+```sh
 rgName="StorageRG"
 vmName="StandardVM"
 diskName="ManagedDisk"
 ```
 Attach a managed disk
-```bash
+```sh
 az vm disk attach --vm-name $vmName --resource-group $rgName --size-gb 128 --disk $diskName --caching ReadWrite -new
 ```
 #### 3.1e.04:
 Modify host cache setting on a unmanaged virtual HD (Azure CLI)
-```bash
+```sh
 az vm unmanaged-disk attach
 ```
 #### 3.1e.05:
@@ -468,18 +468,18 @@ New-AzResourceGroupDeployment -Name $deploymentName -ResourceGroupName $rgName -
 ```
 #### 3.2c.03:
 Deploy a template that creates a VM (Azure CLI)
-```bash
+```sh
 # Variables
 rgName="ExamRefRG"
 location="WestUS"
 deploymentName="simpleVMDeployment"
 templateUri = "https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/101-vm-simple-windows/azuredeploy.json"
 ```
-```bash
+```sh
 # Create a resource group
 az group create --name $rgNAme --location $location
 ```
-```bash
+```sh
 # Deploy template from GitHub
 az group deployment create --name $deploymentName --resource-group $rgName --template-uri $templateUri
 ```
@@ -488,7 +488,7 @@ Deploy a template in Complete mode
 ```powershell
 New-AzResourceGroupDeployment -Mode Complete -Name simpleVMDeployment -ResourceGroupName ExamRefRG
 ```
-```bash
+```sh
 az group deployment create --name simpleVMDeployment --mode Complete --resource-group ExamRefRG
 ```
 #### 3.2e.01:
@@ -500,7 +500,7 @@ Export templates
 ```powershell
 Save-AzResourceGroupDeploymentTemplate -ResourceGroupName ExamRefRG -DeploymentName simpleVMDeployment
 ```
-```bash
+```sh
 az group deployment export --name simpleVMDeployment --resource-group ExamRefRG
 ```
 #### 3.2e.04:
@@ -508,7 +508,7 @@ Export all resources in a resource group as a template
 ```powershell
 Export-AzResourceGroup -ResourceGroupName ExamRefRG
 ```
-```bash
+```sh
 az group export --name ExamRefRG
 ```
 #### 3.2e.05:
@@ -516,7 +516,7 @@ Pass a template file during deployment
 ```powershell
 New-AzResourceGroupDeployment -Name MyDeployment -ResourceGroupName ExamRefRG -TemplateFile C:\MyTemplates\AppTemplate.json
 ```
-```bash
+```sh
 az group deployment create --name MyDeployment --resource-group ExamRefRG --template-file AppTemplate.json --parameters @dev-env.json
 ```
 ### 3.3
@@ -545,7 +545,7 @@ $vm = Add-AzVMDataDisk -VM $vm -Name $dataDiskName -CreateOption Attach -Managed
 # Update the VM
 Update-AzVM -VM $vm -ResourceGroupName ExamRefRG
 ```
-```bash
+```sh
 az vm disk attach -g ExamRefRG --vm-name ExamRefVM --name myDataDisk --new --size-gb 128 --sku Premium_LRS
 ``` 
 #### 3.3b.01:
@@ -582,7 +582,7 @@ $newNic = New-AzNetworkInterface -ResourceGroupName $rgName -Name $nicName -Loca
 $nicId = (Get-AzNetworkInterface -ResourceGroupName $rgName -Name $nicName).Id
 Add-AzVMNetworkInterface -VM $vm -Id $nicId -Primary | Update-AzVm -ResourceGroupName $rgName
 ```
-```bash
+```sh
 # Variables
 vnetName="ExamRefVNET"
 subnetName="Subnet-1"
@@ -590,7 +590,7 @@ rgName="ExamRefRG"
 vmName="ExamRefVM"
 nicName="newnic"
 ```
-```bash
+```sh
 az network nic create --resource-group $rgName --name $nicName --vnet-name $ExamRefVNET --subnet $subnetName
 az vm nic add -g $rgName --vm-name $vmName --nics $nicName --primary-nic
 ```
@@ -616,15 +616,15 @@ Move-AzResource -DestinationSubscriptionId $subscriptionID -DestinationResourceG
 ```
 #### 3.3d.03:
 Move a resource to another resource group or subscription (Azure CLI)
-```bash
+```sh
 # List resource IDs
 az resource list -g ExamRefRG
 ```
-```bash
+```sh
 # Move to a different resource group
 az resource move --destination-group ExamRefDestRG --ids $resourceID
 ```
-```bash
+```sh
 # Use the `--subscription-id` parameter to move to a different subscription
 az resource move --destination-group ExamrefDestRG --destination-subscription-id $subscriptionID --ids $resourceID
 ```
@@ -633,7 +633,7 @@ Redeploy a VM
 ```powershell
 Set-AzVM -Redeploy -ResourceGroupName ExamRefRG -Name ExamRefVM
 ```
-```bash
+```sh
 az vm redeploy --resource-group ExamRefRG --name ExamRefVM
 ```
 ### 3.3f: Automate configuration management
@@ -685,7 +685,7 @@ $scriptUri = "https://raw.githubusercontent.com/opsgility/lab-support-public/mas
 $scriptArgument = "contoso.com $password"
 Set-AzVMCustomScriptExtension -ResourceGroupName $rgName -VMName $vmName -FileUri $scriptUri -Argument "$domain $password" -Run $scriptName -Name $extensionName -Location $location
 ```
-```bash
+```sh
 rgName="ExamRefRG"
 vmName="LinuxVM"
 extensionName="InstallApache"
@@ -882,7 +882,7 @@ New-AzVmss -ResourceGroupName $rgName -Name $scaleSetName -VirtualMachineScaleSe
 ```
 #### Azure CLI
 Variables
-```bash
+```sh
 rgName="ExamRefRG"
 ssName="erscaleset"
 userName="azureuser"

@@ -27,6 +27,8 @@ A robust monitoring strategy implementing proactive notifications helps to incre
 - **Azure Monitor** provides a single point of contact for both metrics and logs. 
 - **Azure Advisor** is a free, personalized guide to Azure best practices that provides recommendations to help you optimize resources.
 
+**Azure Activity log** is a subscription level log that captures events that range from operational data (i.e. resource creation, deletion) to service health events for a subscription.
+
 Distinction between **metrics** and **logs**:
 - Metrics are strictly numerical, while logs can be numerical or textual
 - Metrics are continuously collected, while log entries are less predictable
@@ -61,12 +63,12 @@ Set-AzDiagnosticSetting -ResourceId $resource.ResourceId -WorkspaceId $workspace
 #### 1.2a.5
 Obtain resource ID (Azure CLI)
 `az monitor diagnostic-settings create` to enable diagnostic logs. `az resource show` to obtain resource ID.
-```bash
+```sh
 resourceId=$(az resource show -resource-group $resourceGroupName -name $resourceName --resource-type $resourceType --query id --output tsv)
 ```
 #### 1.2a.6
 Enable diagnostics log collection with a storage account (Azure CLI)
-```bash
+```sh
 az monitor diagnostic-settings create --name $diagnosticName --storage-account $storageId --resource $resouceId --resource-group $resourceGroup \
   --logs '[ {
     "category": <categoryName>,
@@ -77,7 +79,7 @@ az monitor diagnostic-settings create --name $diagnosticName --storage-account $
 ```
 #### 1.2a.7
 Enable diagnostics log streaming to an Event Hub (Azure CLI)
-```bash
+```sh
 az monitor diagnostic-settings create --name $diagnosticName --event-hub $eventHubName --event-hub-rule $eventHubRuleId --resource $targetResourceId \
   --logs '[{
     "category": <categoryName>,
@@ -85,7 +87,7 @@ az monitor diagnostic-settings create --name $diagnosticName --event-hub $eventH
 ```
 #### 1.2a.8
 Enable diagnostics logs collection in a Log Analytics workspace (Azure CLI)
-```bash
+```sh
 az monitor diagnostic-settings create --name $diagnosticName --workspace $logAnalyticsName --resource $resourceId --resouce-group $resourceGroup \
   --logs '[{
     "category": <categoryName>,

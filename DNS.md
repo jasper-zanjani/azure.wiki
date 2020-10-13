@@ -41,24 +41,24 @@ Get-AzDnsRecordSet -ZoneName examref.com -ResourceGroupName ExamRefRG
 ```
 #### Azure CLI
 Create a DNS zone
-```bash
+```sh
 az network dns zone create --name examref.com --resource-group ExamRefRG
 ```
 Create an empty record set of type A
-```bash
+```sh
 az network dns record-set a create --name www --zone-name examref.com --resource-group ExamRefRG --ttl 3600
 ```
 Add A records to the above record set
-```bash
+```sh
 az network dns record-set a add-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 1.2.3.4
 az network dns record-set a add-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 5.6.7.8
 ```
 Remove an A record from the record set
-```bash
+```sh
 az network dns record-set a remove-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 1.2.3.4
 ```
 View records
-```bash
+```sh
 az network dns record-set list --zone-name examref.com --resource-group ExamRefRG -o table 
 ```
 
@@ -94,18 +94,18 @@ Set-AzNetworkInterface -NetworkInterface $nic
 ```
 #### Azure CLI
 Create a virtual network with custom DNS settings
-```bash
+```sh
 az network vnet create --name VNet1 --resource-group ExamRefRG --address-prefixes 10.0.0.0/16 --dns-servers 8.8.8.8 8.8.4.4
 ```
 Set custom DNS servers on a VNet
-```bash
+```sh
 az network vnet update --name VNet1 --resource-group ExamRefRG --dns-servers 10.0.0.254
 ```
 Remove custom DNS servers from a VNET
-```bash
+```sh
 az network vnet update --name VNet1 --resource-group ExamRefRG --remove DHCPOptions.DNSServers
 ```
 Set custom DNS servers on a NIC
-```bash
+```sh
 az network nic update --name VM1-NIC --resource-group ExamRefRG --dns-servers 8.8.8.8 8.8.4.4
 ```

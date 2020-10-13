@@ -48,6 +48,6 @@ $nsg = New-AzNetworkSecurityGroup -Name "wscore-nsg" -ResourceGroupName "RG" -Lo
 Get-AzEffectiveNetworkSecurityGroup -NetworkInterfaceName examref-vm1638 -ResourceGroupName ExamRefRG
 ```
 #### Azure CLI
-```bash
+```sh
 az network nic list-effective-nsg --name examref-vm1638 --resource-group ExamRefRG
 ```

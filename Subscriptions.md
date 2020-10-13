@@ -77,19 +77,15 @@ Remove-AzPolicyAssignment -Id $assignment.ResourceId
 Remove-AzPolicyDefinition -Id $definition.ResourceId
 ```
 #### Azure CLI
-Register resource provider in subscription
-```bash
-az provider register --namespace 'Microsoft.PolicyInsights'
-```
 Define a policy
-```bash
+```sh
 az policy definition create --name 'allowedVMs' --description 'Only allow virtual machines in the defined SKUs' --mode ALL --rules '{...}' --params '{...}'
 ```
 Apply policy to a scope
-```bash
+```sh
 az policy assignment create --policy allowedVMs --name 'deny-non-compliant-vms' --scope '/subscriptions/<Subscription ID>' -p
 ```
 Delete policy assignment
-```bash
+```sh
 az policy assignment delete --name deny-non-compliant-vms
 ```

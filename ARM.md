@@ -61,6 +61,8 @@ Create a public IP address.
     "dnsSettings": {
       "domainNameLabel": "[parameters('dnsLabelPrefix')]" } } }
 ```
+
+Create a storage account
 ```json
 { "type": "Microsoft.Storage/storageAccounts",
   "apiVersion": "2019-06-01",

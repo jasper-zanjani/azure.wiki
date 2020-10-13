@@ -2,17 +2,21 @@
     - [Roles](#roles)
       - [User Access Administrator](#user-access-administrator)
 - [Tasks](#tasks)
-  - [Create](#create)
+  - [Assignment](#assignment)
+    - [Create](#create)
       - [Portal](#portal)
       - [PowerShell](#powershell)
       - [Azure CLI](#azure-cli)
-  - [Remove](#remove)
+    - [Delete](#delete)
       - [Portal](#portal-1)
       - [PowerShell](#powershell-1)
       - [Azure CLI](#azure-cli-1)
-  - [Configure cost center quotas and tagging](#configure-cost-center-quotas-and-tagging)
+  - [Role definition](#role-definition)
+    - [Read](#read)
       - [PowerShell](#powershell-2)
       - [Azure CLI](#azure-cli-2)
+  - [Configure cost center quotas and tagging](#configure-cost-center-quotas-and-tagging)
+      - [PowerShell](#powershell-3)
   - [Elevate permissions](#elevate-permissions)
       - [Portal](#portal-2)
 
@@ -85,34 +89,40 @@ RBAC roles can be used to grant rights to 2 types of principals:
 RBAC roles can also be applied to a subscription through **Management Groups**, which represent the recommended practice for ensuring consistent application of tenant-wide security. Management groups form a hierarchy where each child inherits policy from its single parent while having additional controls. There is a single Management Group at the root of the hierarchy, associated with the Azure AD tenant (which is associated, in turn, with a subscription) that cannot be moved or deleted. 
 
 # Tasks
-## Create
+## Assignment
+### Create
 Assign the Owner role to a user at the subscription scope <sup>[?](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/3-elevate-your-access-user-access-admin)</sup>
 #### Portal
-
-Assign a role to a user
 - Navigate to resource group > Access Control (IAM) > Role Assignments tab > Add > Add Role Assignment
 - Open Subscription > Access Control (IAM) > Add Role Assignment> select a Role > Select target principal
-
-Remove a role assignment
-- 
 
 1. **Access control (AIM)** pane > **Add** > **Add role assignment**
 2. Select a role in the **Role** dropdown and a user in the **Select** field. Then **Save**
 
 ![](img/add-role.png)
 #### PowerShell
+Grant a user RBAC rights
 ```powershell
-New-AzRoleAssignment -SignInName rbacuser@example.com -RoleDefinitionName "Owner" `
-    -Scope "/subscriptions/<subscriptionID>"
+New-AzRoleAssignment -SignInName "cloudadmin@opsgility.onmicrosoft.com" -RoleDefinitionName "Virtual Machine Contributor" -ResourceGroupName ExamRefRG
+```
+```powershell
+New-AzRoleAssignment -SignInName rbacuser@example.com -RoleDefinitionName "Owner" -Scope "/subscriptions/<subscriptionID>"
 ```
 #### Azure CLI
 ```sh
+az role assignment create --assignee "cloudadmin@opsgility.onmicrosoft.com" --role "Virtual Machine Contributor" --resource-group ExamRefRG
+```
+```sh
 az role assignment create --assignee rbacuser@example.com --role "Owner" --subscription <subscription_name_or_id>
 ```
-## Remove
+### Delete
 #### Portal
 Navigate to resource group > **Access Control (IAM)** > **Role Assignments** tab > Select one or more security principals > **Remove**
 #### PowerShell
+Remove RBAC assignments from a user
+```powershell
+Remove-AzRoleAssignment -SignInName "cloudadmin@opsgility.onmicrosoft.com" -RoleDefinitionName "Virtual Machine Contributor" -ResourceGroupName ExamRefRG
+```
 ```powershell
 Remove-AzRoleAssignment -SignInName $u -ResourceGroupName $rg -RoleDefinitionName "Virtual Machine Contributor" 
 ```
@@ -130,70 +140,41 @@ Azure AD group
 g=$(az ad group list --query "[?displayName=='Cloud Admins'].objectId" -o tsv)
 az role assignment delete --role "Virtual Machine Contributor" -–assignee-object-id $g --resource-group $rg
 ```
-
-## Configure cost center quotas and tagging
+## Role definition
+### Read
 #### PowerShell
-Retrieve the definition of a role
 ```powershell
 Get-AzRoleDefinition -Name "Virtual Machine Contributor" | ConvertTo-Json
 ```
-Retrieve operations that support `DataActions` and `NotDataActions`
-```powershell
-Get-AzProviderOperation * |? { $_.IsDataAction -eq $true }
-```
-List roles available for assignment
+List custom roles available for assignment
 ```powershell
 Get-AzRoleDefinition | Where-Object { $_.IsCustom -eq $true }
 ```
-Grant a user RBAC rights
-```powershell
-New-AzRoleAssignment -SignInName "cloudadmin@opsgility.onmicrosoft.com" -RoleDefinitionName "Virtual Machine Contributor" -ResourceGroupName ExamRefRG
+#### Azure CLI
+View all role assignments in a subscription
+```sh
+az role assignment list --all
 ```
+Get a single role definition
+```sh
+az role definition list -n "Virtual Machine Contributor"
+```
+List custom roles available for assignment
+```sh
+az role definition list --custom-role-only -o table
+```
+
+## Configure cost center quotas and tagging
+#### PowerShell
 Grant a group RBAC rights
 ```powershell
 $group = Get-AzADGroup -SearchString "Cloud Admins"
 New-AzRoleAssignment -ObjectId $group.Id -RoleDefinitionName "Virtual Machine Contributor" -ResourceGroupName ExamRefRG
 ```
-Remove RBAC assignments from a user
-```powershell
-Remove-AzRoleAssignment -SignInName "cloudadmin@opsgility.onmicrosoft.com" -RoleDefinitionName "Virtual Machine Contributor" -ResourceGroupName ExamRefRG
-```
 Remove RBAC assignments from a group
 ```powershell
 $group = Get-AzADGRoup -SearchString "Cloud Admins"
 Remove-AzRoleAssignment -ObjectId $group.Id -RoleDefinitionName "Virtual Machine Contributor" -ResourceGroupName ExamRefRG
-```
-
-#### Azure CLI
-Retrieve the definition of a role
-```bash
-az role definition list -n "Virtual Machine Contributor"
-```
-List custom roles available for assignment
-```bash
-az role definition list --custom-role-only -o table
-```
-View all role assignments in a subscription
-```bash
-az role assignment list --all
-```
-Remove RBAC assignments from a user
-```bash
-az role assignment delete --role "Virtual Machine Contributor" --assignee "cloudadmin@opsgility.onmicrosoft.com" --resource-group ExamRefRG
-```
-Remove RBAC assignments from a group
-```bash
-groupid=$(az ad group list --query "[?displayName=='CloudAdmins'].objectId" -o tsv)
-az role assignment delete --role "Virtual Machine Contributor" --assignee-object-id $groupid --resource-group ExamRefRG
-```
-Grant a user RBAC rights
-```bash
-az role assignment create --assignee "cloudadmin@opsgility.onmicrosoft.com" --role "Virtual Machine Contributor" --resource-group ExamRefRG
-```
-Grant a group RBAC rights
-```bash
-groupid=$(az ad group list --query "[?displayName=='Cloud Admins'].objectId" -o tsv)
-az role assignment create --role "Virtual Machine Contributor" --assignee-object-id $groupid --resource-group ExamRefRG
 ```
 
 ## Elevate permissions

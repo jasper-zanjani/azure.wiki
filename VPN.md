@@ -96,22 +96,22 @@ New-AzVirtualNetworkGatewayConnection -Name VNet3-to-VNet2 -ResourceGroupName Ex
 ```
 #### Azure CLI
 Create gateway subnets in VNet2 and VNet3
-```bash
+```sh
 az network vnet subnet create --name GatewaySubnet --vnet-name VNet2 --resource-group ExamRefRG --address-prefixes 10.2.1.0/27
 az network vnet subnet create --name GatewaySubnet --vnet-name VNet3 --resource-group ExamRefRG --address-prefixes 10.3.1.0/27
 ```
 Create public IP addresses for use by VPN gateways
-```bash
+```sh
 az network public-ip create --name VNet2-GW-IP --resource-group ExamRefRG --location NorthEurope
 az network public-ip create --name VNet3-GW-IP --resource-group ExamRefRG --location WestEurope
 ```
 Create VPN gateways in VNet2 and VNet 3
-```bash
+```sh
 az network vnet-gateway create --name VNet2-GW --resource-group ExamRefRG --gateway-type vpn --sku VpnGw1 --vpn-type RouteBased --vnet VNet2 --public-ip-addresses VNet2-GW-IP --location NorthEurope
 az network vnet-gateway create --name VNet3-GW --resource-group ExamRefRG --gateway-type vpn --sku VpnGw1 --vpn-type RouteBased --vnet VNet3 --public-ip-addresses VNet3-GW-IP --location WestEurope
 ```
 Create connections between VPN gateways
-```bash
+```sh
 az network vpn-connection create --name VNet2-to-VNet3 --resource-group ExamRefRG --vnet-gateway1 VNet2-GW --vnet-gateway2 VNet3-GW --shared-key secretkey123 --location NorthEurope
 az network vpn-connection create --name VNet3-to-VNet2 --resource-group ExamRefRG --vnet-gateway1 VNet3-GW --vnet-gateway2 VNet2-GW --shared-key secretkey123 --location WestEurope
 ```
@@ -135,12 +135,12 @@ Start-AzNetworkWatcherResourceTroubleshooting -NetworkWatcher $networkWatcher -T
 ```
 #### Azure CLI
 Create a storage account and container for logs
-```bash
+```sh
 az storage account create --name examrefstorage --location westeurope --resource-group ExamRefRG --sku Standard_LRS
 az storage account keys list --resource-group ExamRefRG --account-name examrefstorage
 az storage container create --account-name examrefstorage --account-key {storageAccountKey} --name logs
 ```
 Start VPN Troubleshoot
-```bash
+```sh
 az network watcher troubleshooting start --resource-group ExamRefRG --resource Vnet1-to-Vnet2 --resource-type vpnConnection --storage-account examrefstorage --storage-path https://examrefstorage.blob.core.windows.net/logs --output json
 ```

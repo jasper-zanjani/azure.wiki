@@ -17,6 +17,7 @@
 - [Monitoring](Monitoring)
   - [Alerts](Alerts)
 - [RBAC](RBAC)
+- [Resources](Resources)
 - [Services](Services)
 - [Storage](Storage)
 - [Subscriptions](Subscriptions)

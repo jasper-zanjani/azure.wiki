@@ -40,19 +40,19 @@ $lb = New-AzLoadBalancer -ResourceGroupName -Name -Location -FrontendIpConfigura
 ```
 #### Azure CLI
 Create Public IP
-```bash
+```sh
 az network public-ip create --name ExamRefLB-IP --resource-group ExamRefRG --location --allocation-method Static
 ```
 Create load balancer
-```bash
+```sh
 az network lb create --name ExamRefLB --resource-group ExamRefRG --location --backend-pool-name ExamRefBackEndPool --frontend-ip-name ExamRefFrontEnd --public-ip-address ExamRefLB-IP
 ```
 Create HTTP Probe
-```bash
+```sh
 az network lb probe create --resource-group ExamRefRG --name HealthProbe --lb-name ExamRefLB --protocol http --port 80 --path / --interval 5 --threshold 
 ```
 Create load balancer rule
-```bash
+```sh
 az network lb rule create --name ExamRefRule --lb-name ExamRefLB --resource-group ExamRefRG --protocol Tcp --frontend-port 80 --backend-port 80 --frontend-ip-name ExamRefFrontEnd --backend-pool-name ExamRefBackEndPool --probe-name HealthProbe
 ```
 ## Modify existing load balancer
@@ -84,6 +84,6 @@ Set-AzNetworkInterface -NetworkInterface $vm1nic
 ```
 #### Azure CLI
 Azure CLI supports incremental update of the NIC, which makes this command simpler than its PowerShell equivalent.
-```bash
+```sh
 az network nic ip-config address-pool add --resource-group ExamRefRG --address-pool ExamRefBackEndPool --lb-name ExamRefLB --nic-name vm1-nic --ip-config-name ipconfig1
 ```

@@ -1,15 +1,20 @@
 - [Notes](#notes)
   - [Resource groups](#resource-groups)
+  - [Resource providers](#resource-providers)
 - [Tasks](#tasks)
-  - [Create](#create)
+  - [Resource groups](#resource-groups-1)
+    - [Create](#create)
       - [PowerShell](#powershell)
       - [Azure CLI](#azure-cli)
-  - [Read](#read)
+    - [Read](#read)
       - [PowerShell](#powershell-1)
       - [Azure CLI](#azure-cli-1)
-  - [Delete](#delete)
+    - [Delete](#delete)
       - [PowerShell](#powershell-2)
       - [Azure CLI](#azure-cli-2)
+  - [Provider](#provider)
+    - [Register](#register)
+      - [Azure CLI](#azure-cli-3)
 
 # Notes
 - App Service SSL certificates need to be deleted from each App Service before moving it to a new resource group.
@@ -23,12 +28,21 @@ A **resource group** is a container that holds related resources for an Azure so
 - Resource groups can be used to scope both access control and policy. 
 - Finally, a resource group is created in a location, which specifies where its metadata is stored. 
 
+## Resource providers
+The **`type`** is composed of a [**resource provider**](Services) which is associated with a particular Azure Service, followed by a slash and the resource type (plural): i.e. `Microsoft.Storage/storageAccounts`. <sup>[?](https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/azure-services-resource-providers)</sup>
+
+Resource provider   | types
+:---                | :---
+`Microsoft.Network` | <ul><li>[`networkWatchers`](Network-Watcher)<li>`publicIPAddresses`</li></ul>
+`Microsoft.Storage` | `storageAccounts`
+`Microsoft.Web`     | `sites`
 
 # Tasks
 - :point_right: [Manage Azure Resource Manager resource groups by using Azure PowerShell](https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/manage-resource-groups-powershell)
 - :point_right: [Manage Azure Resource Manager resource groups by using Azure CLI](https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/manage-resource-groups-cli)
 
-## Create
+## Resource groups
+### Create
 #### PowerShell
 ```powershell
 New-AzResourceGroup -Name rg -Location westus
@@ -37,7 +51,7 @@ New-AzResourceGroup -Name rg -Location westus
 ```sh
 az group create --name rg --location westus
 ```
-## Read
+### Read
 #### PowerShell
 ```powershell
 Get-AzResourceGroup
@@ -52,7 +66,7 @@ az group list
 # Just one
 az group show --name rg
 ```
-## Delete
+### Delete
 #### PowerShell
 ```powershell
 Remove-AzResourceGroup -Name $resourceGroup
@@ -60,4 +74,11 @@ Remove-AzResourceGroup -Name $resourceGroup
 #### Azure CLI
 ```sh
 az group delete --name $resourceGroup
+```
+## Provider
+### Register
+#### Azure CLI
+Register resource provider in subscription
+```sh
+az provider register --namespace 'Microsoft.PolicyInsights'
 ```

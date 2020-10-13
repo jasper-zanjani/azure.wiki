@@ -49,15 +49,15 @@ Format-Table VirtualNetworkName, PeeringState
 ```
 #### Azure CLI
 Peer VNet1 to VNet2
-```bash
+```sh
 az network vnet peering create --name VNet1-to-VNet2 --resource-group ExamRefRG --vnet-name VNet1 --allow-vnet-access --remote-vnet VNet2
 ```
 Peer VNet2 to VNet1
-```bash
+```sh
 az network vnet peering create --name VNet2-to-VNet1 --resource-group ExamRefRG --vnet-name VNet2 --allow-vnet-access --remote-vnet VNet1
 ```
 Check the peering status
-```bash
+```sh
 az network vnet peering list --resource-group ExamRefRG --vnet-name VNet1 -o table
 az network vnet peering list --resource-group ExamRefRG --vnet-name VNet2 -o table
 ```
@@ -92,18 +92,18 @@ Get-AzEffectiveRouteTable -NetworkInterfaceName VNet1-VM -ResourceGroupName Exam
 ```
 #### Azure CLI
 Create route table
-```bash
+```sh
 az network route-table create --name rt --resource-group rg 
 ```
 Add route to route table
-```bash
+```sh
 az network route-table route create --name Route1 --route-table-name rt --resource-group rg --address-prefix 10.3.0.0/16 --next-hop-type VirtualAppliance --next-hop-ip-address 10.2.20.4
 ```
 Associate route table with subnet
-```bash
+```sh
 az network vnet subnet update --name defualt --vnet-name Vnet1 --resource-group rg --route-table rt
 ```
 Get effective routes for NIC
-```bash
+```sh
 az network nic show-effective-route-table --name VM1-NIC --resource-group rg
 ```
