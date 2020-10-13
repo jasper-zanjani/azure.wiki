@@ -1,6 +1,88 @@
-AZ-103 | AZ-104 | :hammer_and_wrench: Tasks
-:--- | :---  | :---
-[<code>2.1</code>](AZ-103#21-create-and-configure-storage-accounts "Create and configure storage accounts") | [<code>2.1</code>](AZ-104#21-manage-storage-accounts "Manage storage accounts") | -
+- [Notes](#notes)
+  - [Performance tiers](#performance-tiers)
+  - [Account kinds](#account-kinds)
+  - [Replication options](#replication-options)
+  - [Blobs](#blobs)
+  - [Access tiers](#access-tiers)
+      - [2.1a.04:](#21a04)
+    - [2.1b: Configure network access to the storage account](#21b-configure-network-access-to-the-storage-account)
+      - [2.1b.01:](#21b01)
+  - [Keys](#keys)
+      - [2.1c.01:](#21c01)
+      - [2.1c.02:](#21c02)
+      - [2.1c.03:](#21c03)
+      - [2.1c.04:](#21c04)
+      - [2.1c.05:](#21c05)
+      - [2.1c.06:](#21c06)
+      - [2.1c.07:](#21c07)
+      - [2.1c.08:](#21c08)
+      - [2.1c.09:](#21c09)
+    - [2.1d: Generate a shared access signature](#21d-generate-a-shared-access-signature)
+      - [2.1d.01:](#21d01)
+      - [2.1d.02:](#21d02)
+    - [2.1e: Monitor activity log by using Log Analytics](#21e-monitor-activity-log-by-using-log-analytics)
+      - [2.1e.01:](#21e01)
+    - [2.1f: Implement Azure Storage replication](#21f-implement-azure-storage-replication)
+      - [2.1f.01:](#21f01)
+      - [2.1f.02:](#21f02)
+      - [2.1f.03:](#21f03)
+      - [2.1f.04:](#21f04)
+      - [2.1f.05:](#21f05)
+      - [2.1f.06:](#21f06)
+    - [2.2: Import and export](#22-import-and-export)
+    - [2.2a: Configure and use Azure blob storage](#22a-configure-and-use-azure-blob-storage)
+      - [2.2a.01:](#22a01)
+      - [2.2a.02:](#22a02)
+      - [2.2a.03:](#22a03)
+      - [2.2a.04:](#22a04)
+      - [2.2a.05:](#22a05)
+    - [2.2b: Create export from Azure job](#22b-create-export-from-azure-job)
+      - [2.2b.01:](#22b01)
+    - [2.2c: Create import into Azure job](#22c-create-import-into-azure-job)
+      - [2.2c.01:](#22c01)
+      - [2.2c.02:](#22c02)
+    - [2.2d: Use Azure Data Box](#22d-use-azure-data-box)
+    - [2.2e: Configure Azure content delivery network (CDN) endpoints](#22e-configure-azure-content-delivery-network-cdn-endpoints)
+      - [2.2e.01:](#22e01)
+      - [2.2e.02:](#22e02)
+      - [2.2e.03:](#22e03)
+    - [2.3: Configure Azure files](#23-configure-azure-files)
+    - [2.3a: Using Azure File Service](#23a-using-azure-file-service)
+      - [2.3a.01:](#23a01)
+      - [2.3a.04:](#23a04)
+      - [2.3a.05:](#23a05)
+      - [2.3a.06:](#23a06)
+      - [2.3a.07:](#23a07)
+      - [2.3a.08:](#23a08)
+    - [2.3b: Create Azure File Sync service](#23b-create-azure-file-sync-service)
+      - [2.3b.01:](#23b01)
+    - [2.3c: Create Azure sync group](#23c-create-azure-sync-group)
+      - [2.3c.01:](#23c01)
+      - [2.3c.02:](#23c02)
+- [Tasks](#tasks)
+  - [Create a storage account](#create-a-storage-account)
+      - [Portal](#portal)
+      - [PowerShell](#powershell)
+      - [Azure CLI](#azure-cli)
+  - [Create an Azure File Share](#create-an-azure-file-share)
+      - [Portal](#portal-1)
+      - [PowerShell](#powershell-1)
+      - [Azure CLI](#azure-cli-1)
+  - [Create a storage account and container for logs](#create-a-storage-account-and-container-for-logs)
+      - [PowerShell](#powershell-2)
+  - [Change access tier](#change-access-tier)
+      - [PowerShell](#powershell-3)
+  - [Ensure App Services, backup vault, and event hub have access to a storage account](#ensure-app-services-backup-vault-and-event-hub-have-access-to-a-storage-account)
+      - [PowerShell](#powershell-4)
+  - [Renew storage account keys](#renew-storage-account-keys)
+      - [PowerShell](#powershell-5)
+      - [Azure CLI](#azure-cli-2)
+  - [Troubleshoot Azure File Sync](#troubleshoot-azure-file-sync)
+      - [PowerShell](#powershell-6)
+
+# Notes
+- AZ-103: [<code>2.1</code>](AZ-103#21-create-and-configure-storage-accounts "Create and configure storage accounts") 
+- AZ-104: [<code>2.1</code>](AZ-104#21-manage-storage-accounts "Manage storage accounts")
 
 4 storage services provided within each storage account:
 1. **Blobs** provides a highly scalable service for storing arbitrary data objects, such as text or binary data
@@ -374,3 +456,87 @@ Specify name of sync group in dialog after creating an Azure File Sync (2.3b.1)
 Add endpoints to Azure File Sync Group (Portal)
 1. Register a server to the sync group by installing **Azure File Sync agent** on each server. When installing, you sign in with your subscription's credentials, then register the server by providing the Subscription, Resource Group, and Storage Sync Service names.
 2. Click **Add Server Endpoint**. This will display a dropdown of all servers with the agent installed and associated with the sync service.
+
+# Tasks
+## Create a storage account
+#### Portal
+Click **Create a resouce**, then **Storage**, then **Storage account**. Choose a **globally** unique name for the account, containing lower-case characters and digits only.
+#### PowerShell
+```powershell
+New-AzStorageAccount -ResourceGroupName ExamRefRG -Name mystorage112300 -SkuName Standard_LRS -Location WestUS -Kind StorageV2 -AccessTier Hot
+```
+#### Azure CLI
+```bash
+az storage account create --name $accountName --resource-group $resourceGroup -location $location --sku $sku
+```
+## Create an Azure File Share
+#### Portal
+1. Open a standard Azure storage account (not premium)
+2. **Files**
+3. **+ File Share** button
+
+#### PowerShell
+```powershell
+# Get key of storage account
+$storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageAccount 
+# Get context from storage key
+$context = New-AzStorageContext -StorageAccountName $storageAccount -StorageAccountKey $storageKey.Value[0]
+# Create the file share with the context
+New-AzStorageShare -Name $shareName -Context $context
+```
+#### Azure CLI
+Create an Azure File Share (CLI)
+```powershell
+# Get the connection string associated with the account
+constring=$(az storage account show-connection-string -n $storageAccountName)
+# Create the file share with the connection string
+az storage share create --name $shareName --quota 2048 --connection-string $constring
+```
+## Create a storage account and container for logs
+#### PowerShell
+```powershell
+$sa = New-AzStorageAccount -Name examrefstorage -SKU Standard_LRS -ResourceGroupName ExamRefRG -Location WestEurope
+Set-AzCurrentStorageAccount -ResourceGroupName $sa.ResourceGroupName -Name $sa.StorageAccountName
+$sc = New-AzureStorageContainer -Name logs
+```
+## Change access tier
+#### PowerShell
+```powershell
+Set-AzStorageAccount -ResourceGroupName RG -Name $accountName -AccessTier Cool -Force
+```
+## Ensure App Services, backup vault, and event hub have access to a storage account
+#### PowerShell
+```powershell
+Get-AzVirtualNetwork -ResourceGroupName RG01 -Name VNET01 |
+Set-AzVirtualNetworkSubnetConfig -NAme VSUBNET01 -AddressPrefix 10.0.0.0/24 -ServiceEndpoint Microsoft.Storage |
+Set-AzVirtualNetwork
+
+$subnet = Get-AzVirtualNetwork -ResourceGroupName RG01 -Name VNET01 |
+Get-AzVirtualNetworkSubnetConfig -Name VSUBNET01
+Add-AzStorageAccountNetworkRule -ResourceGroupName VNET01 -Name Storage01 -VirtualNetworkResourceId $subnet.Id
+Update-AzStorageAccountNetworkRuleSet -ResourceGroupName RG01 -Name STORAGE01 -Bypass Azure.Services
+```
+## Renew storage account keys
+p. 114
+#### PowerShell
+```powershell
+New-AzStorageAccountKey
+```
+#### Azure CLI
+```sh
+az storage account keys renew
+```
+## Troubleshoot Azure File Sync
+Several procedures to be used when Azure File Sync is having issues
+
+Collect logs to troubleshoot issues with Azure File Sync agent installation
+```
+StorageSyncAgent.msi /l*v AFSInstaller.log
+```
+#### PowerShell
+Remove the server from registered sync group
+Error message "This server is already registered during registration"
+```powershell
+Import-Module "C:\Program Files\Azure\StorageSyncAgent\StorageSync.Management.ServerCmdlets.dll"
+Reset-StorageSyncServer
+```

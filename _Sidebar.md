@@ -15,6 +15,7 @@
   - [Configure IIS using Custom Script Extension](Task-Enable-IIS)
 - [DNS](Azure-DNS)
 - [Monitoring](Monitoring)
+  - [Alerts](Alerts)
 - [RBAC](RBAC)
 - [Services](Services)
 - [Storage](Storage)

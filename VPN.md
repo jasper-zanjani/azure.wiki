@@ -1,18 +1,20 @@
-- [Create local network gateway](#create-local-network-gateway)
-  - [PowerShell](#powershell)
-  - [Azure CLI](#azure-cli)
-- [Create a VPN Gateway](#create-a-vpn-gateway)
-  - [PowerShell](#powershell-1)
-  - [Azure CLI](#azure-cli-1)
-- [Create a VPN gateway and VNet peering](#create-a-vpn-gateway-and-vnet-peering)
-  - [PowerShell](#powershell-2)
-  - [Azure CLI](#azure-cli-2)
-- [Use VPN Troubleshoot](#use-vpn-troubleshoot)
-  - [PowerShell](#powershell-3)
-  - [Azure CLI](#azure-cli-3)
+- [Tasks](#tasks)
+  - [Create local network gateway](#create-local-network-gateway)
+      - [PowerShell](#powershell)
+      - [Azure CLI](#azure-cli)
+  - [Create a VPN Gateway](#create-a-vpn-gateway)
+      - [PowerShell](#powershell-1)
+      - [Azure CLI](#azure-cli-1)
+  - [Create a VPN gateway and VNet peering](#create-a-vpn-gateway-and-vnet-peering)
+      - [PowerShell](#powershell-2)
+      - [Azure CLI](#azure-cli-2)
+  - [Use VPN Troubleshoot](#use-vpn-troubleshoot)
+      - [PowerShell](#powershell-3)
+      - [Azure CLI](#azure-cli-3)
 
-# Create local network gateway
-## PowerShell
+# Tasks
+## Create local network gateway
+#### PowerShell
 ```powershell
 $localnw = New-AzLocalNetworkGateway -Name LocalNetGW -ResourceGroupName ExamRefRG -Location "West Europe" -GatewayIpAddress "53.50.123.195" -AddressPrefix "10.5.0.0/16" 
 ```
@@ -21,7 +23,7 @@ Create VPN connection
 $gateway = Get-AzVirtualNetworkGateway -Name VPNGW1 -ResourceGroupName ExamRefRG
 $conn = New-AzVirtualNetworkGatewayConnection -Name OnPremConnection -ResourceGroupName ExamRefRG -Location 'West Europe' -VirtualNetworkGateway1 $gateway -LocalNetworkGateway2 $localnw -ConnectionType IPsec -SharedKey "abc123"
 ```
-## Azure CLI
+#### Azure CLI
 ```sh
 az network local-gateway create --gateway-ip-address 53.50.123.195 --name LocalNetGW --resource-group ExamRefRG --local-address-prefixes 10.5.0.0/16
 ```
@@ -29,8 +31,8 @@ Create VPN connection
 ```sh
 az network vpn-connection create --name OnPremConnection --resource-group ExamRefRG --vnet-gateway1 VPNGW1 --location WestEurope --shared-key abc123 --local-gateway2 LocalNetGW
 ```
-# Create a VPN Gateway
-## PowerShell
+## Create a VPN Gateway
+#### PowerShell
 ```powershell
 $rg = ExamRefRG
 ```
@@ -48,7 +50,7 @@ $gwsubnet = Get-AzVirtualNetworkSubnetConfig -Name 'GatewaySubnet' -VirtualNetwo
 $gwipconf = New-AzVirtualNetworkGatewayIpConfig -Name GwIPConf -Subnet $gwsubnet -PublicIpAddress $gwpip
 $vnet1gw = New-AzVirtualNetworkGateway -Name VNet1-GW -ResourceGroupName $rg -Location 'North Europe' -IpConfigurations $gwipconf -GatewayType Vpn -VpnType RouteBased -GatewaySku VpnGw1
 ```
-## Azure CLI
+#### Azure CLI
 Create gateway subnets in VNet2 and VNet3
 ```sh
 az network vnet subnet create --name GatewaySubnet --vnet-name VNet1 --resource-group ExamRefRG --address-prefixes 10.1.1.0/27
@@ -62,8 +64,8 @@ Create VPN gateway in VNet1
 az network vnet-gateway create --name VNet1-GW --resource-group ExamRefRG --gateway-type vpn --sku VpnGw1 --vpn-type RouteBased --vnet VNet1 --public-ip-addresses VNet1-GW-IP --location NorthEurope
 ```
 
-# Create a VPN gateway and VNet peering
-## PowerShell
+## Create a VPN gateway and VNet peering
+#### PowerShell
 Create gateway subnets in VNet2 and VNet3
 ```powershell
 $vnet2 = Get-AzVirtualNetwork -Name VNet2 -ResourceGroupName ExamRefRG
@@ -92,7 +94,7 @@ Create connections
 New-AzVirtualNetworkGatewayConnection -Name VNet2-to-VNet3 -ResourceGroupName ExamRefRG -Location $vnet2.Location -VirtualNetworkGateway1 $vnet2gw -VirtualNetworkGateway2 $vnet3gw -ConnectionType VNet2VNet -SharedKey "secretkey123"
 New-AzVirtualNetworkGatewayConnection -Name VNet3-to-VNet2 -ResourceGroupName ExamRefRG -Location $vnet3.Location -VirtualNetworkGateway1 $vnet3gw -VirtualNetworkGateway2 $vnet2gw -ConnectionType VNet2VNet -SharedKey "secretkey123"
 ```
-## Azure CLI
+#### Azure CLI
 Create gateway subnets in VNet2 and VNet3
 ```bash
 az network vnet subnet create --name GatewaySubnet --vnet-name VNet2 --resource-group ExamRefRG --address-prefixes 10.2.1.0/27
@@ -114,8 +116,8 @@ az network vpn-connection create --name VNet2-to-VNet3 --resource-group ExamRefR
 az network vpn-connection create --name VNet3-to-VNet2 --resource-group ExamRefRG --vnet-gateway1 VNet3-GW --vnet-gateway2 VNet2-GW --shared-key secretkey123 --location WestEurope
 ```
 
-# Use VPN Troubleshoot
-## PowerShell
+## Use VPN Troubleshoot
+#### PowerShell
 Get the Network Watcher resource
 ```powershell
 $nw = Get-AzResource | Where ResourceType -eq Microsoft.Network/networkWatchers -and Location -eq WestEurope
@@ -131,7 +133,7 @@ Start VPN Troubleshoot
 ```powershell
 Start-AzNetworkWatcherResourceTroubleshooting -NetworkWatcher $networkWatcher -TargetResourceId $connection.Id -StorageId $sa.Id -StoragePath "$($sa.PrimaryEndpoints.Blob)$($sc.name)"
 ```
-## Azure CLI
+#### Azure CLI
 Create a storage account and container for logs
 ```bash
 az storage account create --name examrefstorage --location westeurope --resource-group ExamRefRG --sku Standard_LRS

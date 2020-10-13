@@ -1,3 +1,19 @@
+- [Notes](#notes)
+  - [Structure](#structure)
+    - [Resources](#resources)
+    - [Parameters](#parameters)
+    - [Variables](#variables)
+    - [Functions](#functions)
+    - [Outputs](#outputs)
+- [Tasks](#tasks)
+  - [Create a resource group](#create-a-resource-group)
+      - [Azure CLI](#azure-cli)
+  - [Validate template](#validate-template)
+      - [Azure CLI](#azure-cli-1)
+  - [Deploy template](#deploy-template)
+      - [Azure CLI](#azure-cli-2)
+
+# Notes
 ![](img/arm.png)
 **Azure Resource Manager (ARM)** is the interface for managing and organizing cloud resources. <sup>[?](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/2-define-templates)</sup> 
 
@@ -140,5 +156,68 @@ Create a globally unique name, useful for some resources that require it. `conca
       "value": "[variables('storageAccountName')]"
     }
   }
+}
+```
+# Tasks
+:point_right: [Deploy a VM quickstart template](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/4-deploy-a-vm-quickstart-template?pivots=windows-cloud)
+## Create a resource group
+#### Azure CLI
+Create a resource group 
+```sh
+RESOURCEGROUP=learn-quickstart-vm-rg
+LOCATION=eastus
+az group create --name $RESOURCEGROUP --location $LOCATION
+```
+Create template parameters
+## Validate template
+#### Azure CLI
+```sh
+USERNAME=azureuser
+PASSWORD=$(openssl rand -base64 32)
+DNS_LABEL_PREFIX=mydeployment-$RANDOM
+```
+```sh
+az deployment group validate --resource-group $RESOURCEGROUP --template-uri "https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/101-vm-simple-windows/azuredeploy.json" --parameters adminUsername=$USERNAME --parameters adminPassword=$PASSWORD --parameters dnsLabelPrefix=$DNS_LABEL_PREFIX
+```
+## Deploy template
+#### Azure CLI
+```sh
+USERNAME=azureuser
+PASSWORD=$(openssl rand -base64 32)
+DNS_LABEL_PREFIX=mydeployment-$RANDOM
+```
+```sh
+az deployment group create --name MyDeployment --resource-group $RESOURCEGROUP --template-uri "https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/101-vm-simple-windows/azuredeploy.json" --parameters adminUsername=$USERNAME --parameters adminPassword=$PASSWORD --parameters dnsLabelPrefix=$DNS_LABEL_PREFIX
+```
+Verify deployment
+```sh
+az deployment group show --name MyDeployment --resource-group $RESOURCEGROUP
+```
+
+## ARM
+[?](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/5-add-a-resource?pivots=windows-cloud)
+```json
+{
+  "name": "[concat(variables('vmName'), '/', 'ConfigureIIS')]",
+  "type": "Microsoft.Compute/virtualMachines/extensions",
+  "apiVersion": "2018-06-01",
+  "location": "[parameters('location')]",
+  "properties": {
+    "publisher": "Microsoft.Compute",
+    "type": "CustomScriptExtension",
+    "typeHandlerVersion": "1.9",
+    "autoUpgradeMinorVersion": true,
+    "settings": {
+      "fileUris": [
+        "https://raw.githubusercontent.com/MicrosoftDocs/mslearn-welcome-to-azure/master/configure-iis.ps1"
+      ]
+    },
+    "protectedSettings": {
+      "commandToExecute": "powershell -ExecutionPolicy Unrestricted -File configure-iis.ps1"
+    }
+  },
+  "dependsOn": [
+    "[resourceId('Microsoft.Compute/virtualMachines/', variables('vmName'))]"
+  ]
 }
 ```

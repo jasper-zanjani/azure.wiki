@@ -1,5 +1,18 @@
-# Create DNS zones and records
-## PowerShell
+- [Notes](#notes)
+- [Tasks](#tasks)
+  - [Create DNS zones and records](#create-dns-zones-and-records)
+      - [PowerShell](#powershell)
+      - [Azure CLI](#azure-cli)
+  - [Configure custom DNS settings](#configure-custom-dns-settings)
+      - [PowerShell](#powershell-1)
+      - [Azure CLI](#azure-cli-1)
+
+# Notes
+Azure DNS supports private zones, which provide name resolution for VMs on a VNet and between VNets without having to create a custom DNS solution.
+
+# Tasks
+## Create DNS zones and records
+#### PowerShell
 Create a DNS zone
 ```powershell
 New-AzDnsZone -Name examref.com -ResourceGroupName ExamRefRG
@@ -26,7 +39,7 @@ View records
 ```powershell
 Get-AzDnsRecordSet -ZoneName examref.com -ResourceGroupName ExamRefRG
 ```
-## Azure CLI
+#### Azure CLI
 Create a DNS zone
 ```bash
 az network dns zone create --name examref.com --resource-group ExamRefRG
@@ -49,8 +62,8 @@ View records
 az network dns record-set list --zone-name examref.com --resource-group ExamRefRG -o table 
 ```
 
-# Configure custom DNS settings
-## PowerShell
+## Configure custom DNS settings
+#### PowerShell
 Create a virtual network with custom DNS settings
 ```powershell
 New-AzVirtualNetwork -Name VNet1 -ResourceGroupName ExamRefRG -Location "North Europe" -AddressPrefix 10.1.0.0/16 -DNSServer 10.0.0.4,10.0.0.5 -Subnet (New-AzVirtualNetworkSubnetConfig -Name Default -AddressPrefix 10.1.0.0/24)
@@ -79,7 +92,7 @@ Commit the DNS change, causing the VM to restart
 ```powershell
 Set-AzNetworkInterface -NetworkInterface $nic
 ```
-## Azure CLI
+#### Azure CLI
 Create a virtual network with custom DNS settings
 ```bash
 az network vnet create --name VNet1 --resource-group ExamRefRG --address-prefixes 10.0.0.0/16 --dns-servers 8.8.8.8 8.8.4.4

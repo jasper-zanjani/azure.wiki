@@ -1,7 +1,96 @@
-:hammer_and_wrench: Tasks:
-- []
-- [Provision a Server Core VM](Task-Provision-VM.md)
+- [Notes](#notes)
+  - [Backups](#backups)
+  - [Images](#images)
+  - [Availability sets and zones](#availability-sets-and-zones)
+    - [Scale sets](#scale-sets)
+  - [Load balancers](#load-balancers)
+  - [Dedicated hosts](#dedicated-hosts)
+  - [3: Deploy and manage virtual machines](#3-deploy-and-manage-virtual-machines)
+    - [3.1 Create and configure a VM for Windows and Linux](#31-create-and-configure-a-vm-for-windows-and-linux)
+    - [3.1a: Creating virtual machines](#31a-creating-virtual-machines)
+      - [3.1a.01:](#31a01)
+      - [3.1a.02:](#31a02)
+      - [3.1a.03:](#31a03)
+      - [3.1a.04:](#31a04)
+      - [3.1a.05:](#31a05)
+      - [3.1a.06:](#31a06)
+      - [3.1a.07:](#31a07)
+      - [3.1a.34:](#31a34)
+      - [3.1a.35:](#31a35)
+      - [3.1a.36:](#31a36)
+      - [3.1a.37:](#31a37)
+    - [3.1b: Configuring high availability](#31b-configuring-high-availability)
+      - [3.1b.01:](#31b01)
+      - [3.1b.02:](#31b02)
+      - [3.1b.03:](#31b03)
+    - [3.1c: Configure virtual machine size](#31c-configure-virtual-machine-size)
+      - [3.1c.01:](#31c01)
+      - [3.1c.02:](#31c02)
+    - [3.1d: Authentication options](#31d-authentication-options)
+    - [3.1e: Configure storage](#31e-configure-storage)
+      - [3.1e.01:](#31e01)
+      - [3.1e.02:](#31e02)
+      - [3.1e.03:](#31e03)
+      - [3.1e.04:](#31e04)
+      - [3.1e.05:](#31e05)
+    - [3.1f: Configure networking](#31f-configure-networking)
+      - [3.1f.01:](#31f01)
+      - [3.1f.02:](#31f02)
+    - [3.1g: Configure monitoring](#31g-configure-monitoring)
+      - [3.1g.01:](#31g01)
+      - [3.1g.02:](#31g02)
+    - [3.1h: Deploy and configure scale sets](#31h-deploy-and-configure-scale-sets)
+    - [3.2](#32)
+      - [3.2c.01:](#32c01)
+      - [3.2c.02:](#32c02)
+      - [3.2c.03:](#32c03)
+      - [3.2d.01:](#32d01)
+      - [3.2e.01:](#32e01)
+      - [3.2e.02:](#32e02)
+      - [3.2e.03:](#32e03)
+      - [3.2e.04:](#32e04)
+      - [3.2e.05:](#32e05)
+    - [3.3](#33)
+      - [3.3a.01:](#33a01)
+      - [3.3a.02:](#33a02)
+      - [3.3b.01:](#33b01)
+      - [3.3b.02:](#33b02)
+      - [3.3c.01:](#33c01)
+      - [3.3c.02:](#33c02)
+      - [3.3d.01:](#33d01)
+      - [3.3d.02:](#33d02)
+      - [3.3d.03:](#33d03)
+      - [3.3e.01:](#33e01)
+    - [3.3f: Automate configuration management](#33f-automate-configuration-management)
+      - [3.3f.01:](#33f01)
+      - [3.3f.02:](#33f02)
+      - [3.3f.03:](#33f03)
+      - [3.3f.04:](#33f04)
+    - [3.4](#34)
+      - [3.4a.01:](#34a01)
+      - [3.4d.01:](#34d01)
+      - [3.4d.02:](#34d02)
+    - [3.4a: Manage VM Backups](#34a-manage-vm-backups)
+    - [3.4d: Perform VM restore](#34d-perform-vm-restore)
+- [Tasks](#tasks)
+  - [Find Marketplace image](#find-marketplace-image)
+      - [PowerShell](#powershell)
+  - [Windows Server Core](#windows-server-core)
+      - [Azure PowerShell](#azure-powershell)
+      - [Azure CLI](#azure-cli)
+  - [WinRM](#winrm)
+      - [PowerShell](#powershell-1)
+  - [Firewall](#firewall)
+      - [PowerShell](#powershell-2)
+      - [Command-prompt](#command-prompt)
+  - [Configure a VM for backup](#configure-a-vm-for-backup)
+      - [PowerShell](#powershell-3)
+  - [Invoking a command on a VM](#invoking-a-command-on-a-vm)
+      - [PowerShell](#powershell-4)
+  - [Custom script extension](#custom-script-extension)
+      - [Azure CLI](#azure-cli-1)
 
+# Notes
 VMs represent Azure's **IaaS** product.
 
 ## Backups
@@ -604,3 +693,209 @@ Restore access to files in Azure Backup
 2 methods to restore data after backing up a VM to Azure Backup:
   1. Restore a recovery point as a new VM
   2. Restore access to files only
+
+# Tasks
+## Find Marketplace image
+#### PowerShell
+Produce the publisher (e.g. "MicrosoftWindowsServer") from Location
+```powershell
+Get-AzVMImagePublisher
+```
+Produce the offer (e.g. "WindowsServer") from Location and PublisherName
+```powershell
+Get-AzVMImageOffer
+```
+Produce the Sku from Location and PublisherName and Offer
+```powershell
+Get-AzVMImageSku 
+```
+Requires PublisherName, Offer, Location, Skus, and Version (`-Version *` will produce a list of available version numbers)
+```powershell
+Get-AzVMImage 
+```
+## Display VMs
+#### Azure CLI
+See which VMs are running
+```sh
+az vm list --resource-group $RESOURCEGROUP --output table
+```
+## Windows Server Core
+#### Azure PowerShell
+Simply:
+```powershell
+New-AzVM -ResourceGroupName "RG" -Name "VM" -Location "EastUS" -Size "Standard-B2s" -Credential (Get-Credential)
+New-AzVM Greeks Socrates $vm
+```
+The VM's NIC has to be linked to an **NSG**, a **Subnet**, and a **Public IP Address**.
+```powershell
+# Create a VNet with a subnet
+$subnet = New-AzVirtualNetworkSubnetConfig -Name "subnet1" -AddressPrefix "10.0.0.0/24"
+$vnet = New-AzVirtualNetwork -Name "vnet" -ResourceGroupName "RG" -Location "East US" -AddressPrefix "10.0.0.0/16" -Subnet $subnet
+
+# Create a Network Interface from the IP and VNet
+$ip = New-AzPublicIpAddress -Name "wscore-ip" -ResourceGroupName "RG" -Location "East US" -AllocationMethod Dynamic
+$nic = New-AzNetworkInterface -Name "wscore-nic" -ResourceGroupName "RG" -Location "East US" -SubnetId $vnet.Subnets[0].Id -PublicIpAddressId $pip.Id -NetworkSecurityGroupId $nsg.Id
+```
+```powershell
+$vm = New-AzVMConfig -VMName "Socrates" -VMSize "Standard_B1s"
+Set-AzVMOperatingSystem -VM $vm -Windows -ComputerName Socrates -Credential $aztestadmin
+Set-AzVMSourceImage -VM $vm -PublisherName "MicrosoftWindowsServer" -Offer "WindowsServer" -Skus "2016-Datacenter-Server-Core" -Version 2016.127.20190603
+Set-AzVMOSDisk -VM $vm -CreateOption fromImage
+Add-AzVMNetworkInterface -VM $vm -NetworkInterface $nic
+
+# No `-Name`, since we set `-VMName` when initializing the PSVirtualMachine object with `New-AzVMConfig`
+New-AzVM -AsJob -VM $vm -Location "East US" -ResourceGroupName "RG" 
+```
+
+#### Azure CLI
+```sh
+az vm create -n Socrates -g RG -l "East US" --image "MicrosoftWindowsServer:WindowsServer:2016-Datacenter-Server-Core:2016.127.20190603" --admin-username aztestadmin --admin-password $password --nics socrates-nic
+```
+## WinRM
+#### PowerShell
+```powershell
+Enable-PSRemoting
+```
+If a network connection is Public, this command will not work
+```powershell
+Enable-PSRemoting -SkipNetworkProfileCheck -Force
+```
+The remote computer must also have WinRM up and running. Azure can enable PowerShell on the target machine
+```powershell
+Invoke-AzVMRunCommand -AsJob -ResourceGroupName "RG" -VMName "Socrates" -CommandId EnableRemotePS
+```
+Using Azure Cloud PowerShell
+```powershell
+Enable-AzVMPSRemoting -Name Socrates -ResourceGroupName "RG"
+```
+WinRM can be enabled from a local command
+```powershell
+Enable-PSRemoting
+```
+Add the VM's public IP address `$IP` to the trusted hosts of the local workstation (must be run as administrator):
+```powershell
+Set-Item WSMan:\localhost\Client\TrustedHosts -Value $IP
+```
+Traffic to ports **5985** and **5986** must be allowed through [Windows firewall](#open-ports-in-windows-firewall) and, if the computer is an Azure VM, the Network Security Group.
+```powershell
+Enter-PSSession -ComputerName 123.47.78.90 -Credential $cred
+etsn 123.45.67.89 -Credential (Get-Credential)
+```
+## Firewall
+#### PowerShell
+Ports 5985 and 5986 are used for **WinRM**
+```powershell
+New-NetFirewallRule -DisplayName "WinRMHTTP" -Direction Inbound -LocalPort 5985 -Protocol TCP -Action Allow
+New-NetFirewallRule -DisplayName "WinRMHTTPS" -Direction Inbound -LocalPort 5986 -Protocol TCP -Action Allow
+```
+#### Command-prompt
+```cmd
+netsh advfirewall firewall add rule name=WinRMHTTP dir=in action=allow protocol=TCP localport=5985
+netsh advfirewall firewall add rule name=WinRMHTTPS dir=in action=allow protocol=TCP localport=5986
+```
+## Configure a VM for backup
+#### PowerShell
+```powershell
+$t = Get-AzRecoveryServicesVault -Name t1
+Set-AzRecoveryServicesBackupProperties -Vault $t -BackupStorageRedundancy GeoRedundant 
+```
+## Invoking a command on a VM
+#### PowerShell
+`Invoke-AzVMRunCommand` requires only a single option: `-CommandId`. You can pass along a script containing predefined commands using the named parameter `-ScriptPath`, but the value for `-CommandId` must be `RunPowerShellScript`. Unlike `Invoke-Command`, there is no way to define commands inline.
+```powershell
+Invoke-AzVMRunCommand -ResourceGroupName RG -VMName VM -CommandId 'RunPowerShellScript' -ScriptPath C:\injectedscript.ps1
+```
+## Custom script extension
+#### Azure CLI
+Enable IIS using the **Custom Script Extension** to run a PowerShell script on the VM. <sup>[?](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/5-add-a-resource?pivots=windows-cloud)</sup>
+```sh
+az vm extension set --resource-group $RESOURCEGROUP --vm-name SimpleWinVM --name CustomScriptExtension --publisher Microsoft.Compute --version 1.9 --settings '{"fileUris":["https://raw.githubusercontent.com/MicrosoftDocs/mslearn-welcome-to-azure/master/configure-iis.ps1"]}' --protected-settings '{"commandToExecute": "powershell -ExecutionPolicy Unrestricted -File configure-iis.ps1"}'
+```
+## Provision a [virtual machine scale set](VMSS)
+#### PowerShell
+Variables
+```powershell
+$rgName = "ExamRefRG"
+$location = "WestUS"
+$vmSize = "Standard_DS2_V2"
+$capacity = 2
+```
+Create a VMSS with IIS installed from a custom script extension
+```powershell
+New-AzResourceGroup -Name $rgName -Location $location
+```
+Create a config object
+```powershell
+$vmssConfig = New-AzVmssConfig -Location $location -SkuCapacity $capacity -SkuName $vmSize -UpgradePolicyMode Automatic
+```
+Create a public IP address
+```powershell
+$publicIP = New-AzPublicIpAddress -ResourceGroupName $rgNAme -Location $locaiton -AllocationMethod Static -Name $publicIPName
+```
+Create a frontend and backend IP pool
+```powershell
+$frontendIP = New-AzLoadBalancerFrontendIpConfig -Name "lbFrontEndPool" -PublicIpAddress $publicIP
+$backendPool = New-AzLoadBalancerBackendAddressPoolConfig -Name "lbBackEndPool"
+```
+Create the load balancer
+```powershell
+$lb = New-AzLoadBalancer -ResourceGroupName $rgName -Name "lbrule" -Location $location -FrontendIPConfiguration $frontendIP -BackendAddressPool $backendPool
+```
+Create a load balancer rule to distribute traffic on port 80
+```powershell
+Add-AzLoadBalancerProbeConfig -Name "lbrule" -LoadBalancer $lb -Protocol http -Port 80 -IntervalInSeconds 15 -ProbeCount 2 -RequestPath "/"
+Set-AzLoadBalancer -LoadBalancer $lb
+```
+Reference a VM image from the gallery
+```powershell
+Set-AzVmssStorageProfile $vmssConfig -ImageReferencePublisher MicrosoftWindowsServer -ImageReferenceOffer WindowsServer -ImageReferenceSku 2016-Datacenter -ImageReferenceVersion latest -OsDiskCreateOption FromImage
+```
+Set up information for authenticating with the VM
+```powershell
+Set-AzVmssOsProfile $vmssConfig -AdminUsername "azureuser" -AdminPassword "P@ssword!" -ComputerNamePrefix "ssVM"
+```
+Create VNet resources
+```powershell
+$subnet = New-AzVirtualNetworkSubnetConfig -Name "web" -AddressPrefix 10.0.0.0/24
+$vnet = New-AzVirtualNetwork -ResourceGroupName $rgName -Name $ssName -Location $location -AddressPrefix 10.0.0.0/16 -Subnet $subnet
+$ipConfig = New-AzVmssIpConfig -Name "vmssIPConfig" -LoadBalancerBackendAddressPoolsId $lb.BackendAddressPools[0].Id -SubnetId $vnet.Subnets[0].Id
+```
+Attach the VNet to the config object
+```powershell
+Add-AzVmssNetworkInterfaceConfiguration -VirtualMachineScaleSet $vmssConfig -Name "network-config" -Primary $true -IPConfiguration $ipConfig 
+```
+Create the scale set with the config object
+```powershell
+New-AzVmss -ResourceGroupName $rgName -Name $scaleSetName -VirtualMachineScaleSet $vmssConfig
+```
+#### Azure CLI
+Variables
+```bash
+rgName="ExamRefRG"
+ssName="erscaleset"
+userName="azureuser"
+password="P@ssword!"
+vmPrefix="ssVM"
+location="WestUS"
+```
+Create a VM Scale Set with load balancer, virtual network, and a public IP address
+```powershell
+az group create --name $rgName --location $location
+az vmss create --resource-group $rgName --name $ssName --image UbuntuLTS --authentication-type password --admin-username $userName --admin-password $password
+```
+## Display status of VMs
+#### Azure CLI
+See which VMs are running
+```sh
+az vm list --resource-group $RESOURCEGROUP --output table
+```
+Enable IIS using the **Custom Script Extension** to run a PowerShell script on the VM. <sup>[?](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/5-add-a-resource?pivots=windows-cloud)</sup>
+```sh
+az vm extension set --resource-group $RESOURCEGROUP --vm-name SimpleWinVM --name CustomScriptExtension --publisher Microsoft.Compute --version 1.9 --settings '{"fileUris":["https://raw.githubusercontent.com/MicrosoftDocs/mslearn-welcome-to-azure/master/configure-iis.ps1"]}' --protected-settings '{"commandToExecute": "powershell -ExecutionPolicy Unrestricted -File configure-iis.ps1"}'
+```
+## Custom script extension
+#### Azure CLI
+This command uses the Custom Script Extension to run a PowerShell script on your VM that installs IIS. <sup>[?](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/5-add-a-resource?pivots=windows-cloud)</sup>
+```sh
+az vm extension set --resource-group $RESOURCEGROUP --vm-name SimpleWinVM --name CustomScriptExtension --publisher Microsoft.Compute --version 1.9 --settings '{"fileUris":["https://raw.githubusercontent.com/MicrosoftDocs/mslearn-welcome-to-azure/master/configure-iis.ps1"]}' --protected-settings '{"commandToExecute": "powershell -ExecutionPolicy Unrestricted -File configure-iis.ps1"}'
+```
