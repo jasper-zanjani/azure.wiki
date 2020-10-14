@@ -27,33 +27,33 @@ Azure DNS supports private zones, which provide name resolution for VMs on a VNe
 # Tasks
 ## DNS zone
 ### Create
-#### PowerShell
+
 ```powershell
 New-AzDnsZone -Name examref.com -ResourceGroupName ExamRefRG
 ```
-#### Azure CLI
+
 ```sh
 az network dns zone create --name examref.com --resource-group ExamRefRG
 ```
 ## DNS record
 ### Create empty A record
-#### PowerShell
+
 ```powershell
 New-AzDnsRecordSet -Name www -RecordType A -ZoneName examref.com -ResourceGroupName ExamRefRG -Ttl 3600 -DnsRecords (New-AzDnsRecordConfig -IPv4Address "1.2.3.4")
 ```
-#### Azure CLI
+
 ```sh
 az network dns record-set a create --name www --zone-name examref.com --resource-group ExamRefRG --ttl 3600
 ```
 ### Create multiple records
-#### PowerShell
+
 ```powershell
 $records = @()
 $records += New-AzDnsRecordConfig -IPv4Address "1.2.3.4"
 $records += New-AzDnsRecordConfig -IPv4Address "5.6.7.8"
 New-AzDnsRecordSet -Name "@" -RecordType A -ZoneName examref.com -ResourceGroupName ExamRefRG -Ttl 3600 -DnsRecords $records
 ```
-#### Azure CLI
+
 ```sh
 az network dns record-set a add-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 1.2.3.4
 az network dns record-set a add-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 5.6.7.8
@@ -66,21 +66,21 @@ Add-AzdnsRecordConfig -RecordSet $recordset -IPv4Address "5.6.7.8"
 Remove-AzDnsRecordConfig -RecordSet $recordset -IPv4Address "1.2.3.4"
 Set-AzDnsRecordSet -RecordSet $recordset
 ```
-#### Azure CLI
+
 ```sh
 az network dns record-set a remove-record --record-set-name www --zone-name examref.com --resource-group ExamRefRG --ipv4-address 1.2.3.4
 ```
 ### Read
-#### PowerShell
+
 ```powershell
 Get-AzDnsRecordSet -ZoneName examref.com -ResourceGroupName ExamRefRG
 ```
-#### Azure CLI
+
 ```sh
 az network dns record-set list --zone-name examref.com --resource-group ExamRefRG -o table 
 ```
 ## Configure custom DNS settings
-#### PowerShell
+
 Create a virtual network with custom DNS settings
 ```powershell
 New-AzVirtualNetwork -Name VNet1 -ResourceGroupName ExamRefRG -Location "North Europe" -AddressPrefix 10.1.0.0/16 -DNSServer 10.0.0.4,10.0.0.5 -Subnet (New-AzVirtualNetworkSubnetConfig -Name Default -AddressPrefix 10.1.0.0/24)
@@ -109,7 +109,7 @@ Commit the DNS change, causing the VM to restart
 ```powershell
 Set-AzNetworkInterface -NetworkInterface $nic
 ```
-#### Azure CLI
+
 Create a virtual network with custom DNS settings
 ```sh
 az network vnet create --name VNet1 --resource-group ExamRefRG --address-prefixes 10.0.0.0/16 --dns-servers 8.8.8.8 8.8.4.4

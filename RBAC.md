@@ -29,7 +29,7 @@ RBAC roles are supported only by Azure Portal and the ARM APIs.
 ![](img/rbac-scopes.png)
 
 Access is applied to one of **four** levels of **scope**:
-- **Management groups** help organizations to group many subscriptions
+- **Management groups** help organizations to group many subscriptions. However, custom roles may not be applied at this scope.
 - **Subscriptions** organize access to Azure resources and determine how resource usage is reported, billed, and paid for. Each subscription can have a different billing and payment arrangement, which allows different offices, departments, and projects to manage their own expenses.
 - **Resource groups** are containers that hold related resources for an Azure solution.
 - Resources
@@ -70,7 +70,7 @@ Azure methods of administering access to resources can be divided into two group
   - Co-Administrator
 - **Role-Based Access Controls (RBAC)**: There are more than **70** built-in RBAC roles, allowing fine-grained access management, but **4** of them are foundational:
   - **Owner** has full access to all resources and **can** delegate access. Service Administrator and Co-Administrators are assigned this role at the subscription scope.
-  - **Contributor** can create and manage all resources, but **cannot** delegate access.
+  - **Contributor** can create and manage all resources (full read/write privileges), but **cannot** delegate access.
   - **Reader** can view resources.
   - **User Access Administrator** only manages user access to resources.
 
@@ -92,7 +92,7 @@ RBAC roles can also be applied to a subscription through **Management Groups**, 
 ## Assignment
 ### Create
 Assign the Owner role to a user at the subscription scope <sup>[?](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/3-elevate-your-access-user-access-admin)</sup>
-#### Portal
+
 - Navigate to resource group > Access Control (IAM) > Role Assignments tab > Add > Add Role Assignment
 - Open Subscription > Access Control (IAM) > Add Role Assignment> select a Role > Select target principal
 
@@ -100,7 +100,7 @@ Assign the Owner role to a user at the subscription scope <sup>[?](https://docs.
 2. Select a role in the **Role** dropdown and a user in the **Select** field. Then **Save**
 
 ![](img/add-role.png)
-#### PowerShell
+
 Grant a user RBAC rights
 ```powershell
 New-AzRoleAssignment -SignInName "cloudadmin@opsgility.onmicrosoft.com" -RoleDefinitionName "Virtual Machine Contributor" -ResourceGroupName ExamRefRG
@@ -108,7 +108,7 @@ New-AzRoleAssignment -SignInName "cloudadmin@opsgility.onmicrosoft.com" -RoleDef
 ```powershell
 New-AzRoleAssignment -SignInName rbacuser@example.com -RoleDefinitionName "Owner" -Scope "/subscriptions/<subscriptionID>"
 ```
-#### Azure CLI
+
 ```sh
 az role assignment create --assignee "cloudadmin@opsgility.onmicrosoft.com" --role "Virtual Machine Contributor" --resource-group ExamRefRG
 ```
@@ -116,9 +116,9 @@ az role assignment create --assignee "cloudadmin@opsgility.onmicrosoft.com" --ro
 az role assignment create --assignee rbacuser@example.com --role "Owner" --subscription <subscription_name_or_id>
 ```
 ### Delete
-#### Portal
+
 Navigate to resource group > **Access Control (IAM)** > **Role Assignments** tab > Select one or more security principals > **Remove**
-#### PowerShell
+
 Remove RBAC assignments from a user
 ```powershell
 Remove-AzRoleAssignment -SignInName "cloudadmin@opsgility.onmicrosoft.com" -RoleDefinitionName "Virtual Machine Contributor" -ResourceGroupName ExamRefRG
@@ -131,7 +131,7 @@ Azure AD group
 $g = Get-AzADGroup -SearchString "Cloud Admins"
 Remove-AzRoleAssignment -ObjectId $g.Id -ResourceGroupName $rg -RoleDefinitionName "Virtual Machine Contributor" 
 ```
-#### Azure CLI
+
 ```sh
 az role assignment delete --assignee $u --resource-group $rg --role "Virtual Machine Contributor" 
 ```
@@ -142,7 +142,7 @@ az role assignment delete --role "Virtual Machine Contributor" -–assignee-obje
 ```
 ## Role definition
 ### Read
-#### PowerShell
+
 ```powershell
 Get-AzRoleDefinition -Name "Virtual Machine Contributor" | ConvertTo-Json
 ```
@@ -150,7 +150,7 @@ List custom roles available for assignment
 ```powershell
 Get-AzRoleDefinition | Where-Object { $_.IsCustom -eq $true }
 ```
-#### Azure CLI
+
 View all role assignments in a subscription
 ```sh
 az role assignment list --all
@@ -165,7 +165,7 @@ az role definition list --custom-role-only -o table
 ```
 
 ## Configure cost center quotas and tagging
-#### PowerShell
+
 Grant a group RBAC rights
 ```powershell
 $group = Get-AzADGroup -SearchString "Cloud Admins"
@@ -179,7 +179,7 @@ Remove-AzRoleAssignment -ObjectId $group.Id -RoleDefinitionName "Virtual Machine
 
 ## Elevate permissions
 For [Azure AD](Azure-AD) Global Administrators who want to temporarily elevate permissions 
-#### Portal
+
 1. Sign into Azure portal as an Azure AD Global Administrator.<sup>[?](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/4-exercise-elevate-permissions)</sup>
 2. Navigate to **Azure Active Directory** > **Properties**. At the bottom of the page, under "Access management for Azure resources" click **Yes** then **Save**.
 ![](img/aad-elevate.png)

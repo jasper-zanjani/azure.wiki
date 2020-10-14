@@ -164,7 +164,7 @@ Create a globally unique name, useful for some resources that require it. `conca
 # Tasks
 :point_right: [Deploy a VM quickstart template](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/4-deploy-a-vm-quickstart-template?pivots=windows-cloud)
 ## Create a resource group
-#### Azure CLI
+
 Create a resource group 
 ```sh
 RESOURCEGROUP=learn-quickstart-vm-rg
@@ -173,7 +173,7 @@ az group create --name $RESOURCEGROUP --location $LOCATION
 ```
 Create template parameters
 ## Validate template
-#### Azure CLI
+
 ```sh
 USERNAME=azureuser
 PASSWORD=$(openssl rand -base64 32)
@@ -183,7 +183,7 @@ DNS_LABEL_PREFIX=mydeployment-$RANDOM
 az deployment group validate --resource-group $RESOURCEGROUP --template-uri "https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/101-vm-simple-windows/azuredeploy.json" --parameters adminUsername=$USERNAME --parameters adminPassword=$PASSWORD --parameters dnsLabelPrefix=$DNS_LABEL_PREFIX
 ```
 ## Deploy template
-#### Azure CLI
+
 ```sh
 USERNAME=azureuser
 PASSWORD=$(openssl rand -base64 32)

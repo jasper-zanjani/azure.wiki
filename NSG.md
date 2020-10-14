@@ -34,20 +34,20 @@ Each rule has the following properties:
 
 # Tasks
 ## Create NSG
-#### PowerShell
+
 ```powershell
 $nsgRules = @()
 $nsgRules += New-AzNetworkSecurityRuleConfig -Name "AllowingWinRMHTTP" -Description "To Enable PowerShell Remote Access" -Access Allow -Protocol Tcp -Direction Inbound -Priority 103 -SourceAddressPrefix Internet -SourcePortRange * -DestinationAddressPrefix * -DestinationPortRange 5985
 $nsgRules += New-AzNetworkSecurityRuleConfig -Name "AllowingWinRMHTTPS" -Description "To Enable PowerShell Remote Access" -Access Allow -Protocol Tcp -Direction Inbound -Priority 104 -SourceAddressPrefix Internet -SourcePortRange * -DestinationAddressPrefix * -DestinationPortRange 5986
 $nsg = New-AzNetworkSecurityGroup -Name "wscore-nsg" -ResourceGroupName "RG" -Location "East US" -SecurityRules $nsgRules
 ```
-#### Azure CLI
+
 ## View rules
-#### PowerShell
+
 ```powershell
 Get-AzEffectiveNetworkSecurityGroup -NetworkInterfaceName examref-vm1638 -ResourceGroupName ExamRefRG
 ```
-#### Azure CLI
+
 ```sh
 az network nic list-effective-nsg --name examref-vm1638 --resource-group ExamRefRG
 ```

@@ -1,4 +1,9 @@
 # Kusto Query Language
+:point_right: [Azure Data Explorer documentation](https://docs.microsoft.com/en-us/azure/data-explorer/)]
+- Explore tutorials
+
+Kusto is a case-sensitive query language used with Azure Log Analytics and Azure Data Explorer.
+
 Select columns to include, rename, or drop
 ```kusto
 T
@@ -28,6 +33,19 @@ id    | title               | director        | year | length_minutes
 
 Find the title of each film
 ```kusto
-Movies
-| project title
+Movies | project title
+```
+Number of reporting computers each hour <sup>AZ-103: 53</sup>
+```kusto
+Heartbeat 
+| summarize dcount(ComputerIP) by bin(TimeGenerated, 1h) 
+| render timechart
+```
+List top 10 VMs with most error events over the past day <sup>MeasureUp</sup>
+```kusto
+Event
+| where (EventLevelName == "Error")
+| where (TimeGenerated > ago(1days))
+| summarize ErrorCount = count() by Computer
+| top 10 by ErrorCount desc
 ```

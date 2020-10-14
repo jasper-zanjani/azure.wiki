@@ -8,7 +8,7 @@
 
 # Tasks
 ## Create an Azure load balancer
-#### PowerShell
+
 ```powershell
 $rgName = "ExamRefRG"
 $location = "West Europe"
@@ -20,7 +20,7 @@ $healthProbe = New-AzLoadBalancerProbeConfig -Name -RequestPath '/' -Protocol ht
 $lbrule = New-AzLoadBalancerRuleConfig -Name -FrontendIpConfiguration $frontendIP -BackendAddressPool $beAddressPool -Probe $healthProbe -Protocol Tcp -FrontendPort 80 -BackendPort 80
 $lb = New-AzLoadBalancer -ResourceGroupName -Name -Location -FrontendIpConfiguration $frontendIP -LoadBalancingRule $lbrule -BackendAddressPool $beAddressPool -Probe $healthProbe
 ```
-#### Azure CLI
+
 ```sh
 az network public-ip create --name ExamRefLB-IP --resource-group ExamRefRG --location --allocation-method Static
 az network lb create --name ExamRefLB --resource-group ExamRefRG --location --backend-pool-name ExamRefBackEndPool --frontend-ip-name ExamRefFrontEnd --public-ip-address ExamRefLB-IP
@@ -29,7 +29,7 @@ az network lb probe create --resource-group ExamRefRG --name HealthProbe --lb-na
 az network lb rule create --name ExamRefRule --lb-name ExamRefLB --resource-group ExamRefRG --protocol Tcp --frontend-port 80 --backend-port 80 --frontend-ip-name ExamRefFrontEnd --backend-pool-name ExamRefBackEndPool --probe-name HealthProbe
 ```
 ## Modify existing load balancer
-#### PowerShell
+
 The process in PowerShell is actually to add a reference to the backend pool to the NIC of each VM.
 
 Variables
@@ -55,7 +55,7 @@ Commit the change
 ```powershell
 Set-AzNetworkInterface -NetworkInterface $vm1nic
 ```
-#### Azure CLI
+
 Azure CLI supports incremental update of the NIC, which makes this command simpler than its PowerShell equivalent.
 ```sh
 az network nic ip-config address-pool add --resource-group ExamRefRG --address-pool ExamRefBackEndPool --lb-name ExamRefLB --nic-name vm1-nic --ip-config-name ipconfig1

@@ -4,6 +4,9 @@ To implement policy, a **policy definition** is created first, then a **policy a
 
 [RBAC roles](RBAC#roles) **deny by default and allow explicitly**. But Azure Policy **allows by default and denies explicitly**
 
+Policies can be applied at the **management group**, **subscription**, or **resource group** scope, with all child resources and resource groups being affected.
+
+## Schema
 Azure Policy definition schema elements:
   - `mode`: which resources are scoped
     - `all`: both resource groups and all resources (default for policies defined in Portal)

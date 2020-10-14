@@ -15,6 +15,10 @@
   - [Provider](#provider)
     - [Register](#register)
       - [Azure CLI](#azure-cli-3)
+  - [Resources](#resources)
+    - [Move](#move)
+      - [PowerShell](#powershell-3)
+      - [Azure CLI](#azure-cli-4)
 
 # Notes
 - App Service SSL certificates need to be deleted from each App Service before moving it to a new resource group.
@@ -43,23 +47,23 @@ Resource provider   | types
 
 ## Resource groups
 ### Create
-#### PowerShell
+
 ```powershell
 New-AzResourceGroup -Name rg -Location westus
 ```
-#### Azure CLI
+
 ```sh
 az group create --name rg --location westus
 ```
 ### Read
-#### PowerShell
+
 ```powershell
 Get-AzResourceGroup
 
 # Just one
 Get-AzResourceGroup -Name rg
 ```
-#### Azure CLI
+
 ```sh
 az group list
 
@@ -67,18 +71,42 @@ az group list
 az group show --name rg
 ```
 ### Delete
-#### PowerShell
+
 ```powershell
 Remove-AzResourceGroup -Name $resourceGroup
 ```
-#### Azure CLI
+
 ```sh
 az group delete --name $resourceGroup
 ```
 ## Provider
 ### Register
-#### Azure CLI
+
 Register resource provider in subscription
 ```sh
 az provider register --namespace 'Microsoft.PolicyInsights'
+```
+## Resources
+### Move
+:point_right: [Move resources to a new resource group or subscription](https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription)
+- Some services have limitations or requirements when moving resources between groups (:point_right: [Move operation support for resources](https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/move-support-resources))
+- Source and destination subscriptions must be within the same AAD tenant
+- Destination subscription must be registered for the resource provider of the resource being moved
+- Account moving the resources must have at least the following permissions:
+  - Microsoft.Resources/subscriptions/resourceGroups/moveResources/action
+  - Microsoft.Resources/subscriptions/resourceGroups/write
+
+
+```powershell
+$webapp = Get-AzResource -ResourceGroupName OldRG -ResourceName ExampleSite
+$plan = Get-AzResource -ResourceGroupName OldRG -ResourceName ExamplePlan
+
+Move-AzResource -DestinationResourceGroupName NewRG -ResourceId $webapp.ResourceId, $plan.ResourceId
+```
+
+```sh
+webapp=$(az resource show -g OldRG -n ExampleSite --resource-type "Microsoft.Web/sites" --query id --output tsv)
+plan=$(az resource show -g OldRG -n ExamplePlan --resource-type "Microsoft.Web/serverfarms" --query id --output tsv)
+
+az resource move --destination-group newgroup --ids $webapp $plan
 ```

@@ -10,6 +10,7 @@
   - [Classic](Access#classic)
   - [RBAC](RBAC)
   - [Azure AD](Azure-AD)
+  - [Policy](Azure-Policy)
 - [ARM][ARM]
   - [Deployment](Task-Deploy-ARM)
   - [Configure IIS using Custom Script Extension](Task-Enable-IIS)

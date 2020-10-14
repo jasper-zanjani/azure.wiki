@@ -38,7 +38,7 @@ Managed applications create two resource groups to implement locks:
 
 # Tasks
 ## Create
-#### PowerShell
+
 ```powershell
 New-AzResourceLock -ResourceGroupName $rg -ResourceName $r -LockLevel CanNotDelete -ResourceType Microsoft.Web/sites -LockName LockSite
 ```
@@ -46,7 +46,7 @@ Resource group
 ```powershell
 New-AzResourceLock -LockName LockGroup -LockLevel CanNotDelete -ResourceGroupName $rg
 ```
-#### Azure CLI
+
 ```sh
 az lock create --resource-group $rg --resource-name $r --lock-type CanNotDelete --resource-type Microsoft.Web/sites --name LockSite
 ```
@@ -55,21 +55,22 @@ Resource group
 az lock create --name LockGroup --lock-type CanNotDelete --resource-group $rg
 ```
 ## Read
-#### PowerShell
+
 ```powershell
 Get-AzResourceLock -ResourceName $r -ResourceType Microsoft.Web/sites -ResourceGroupName $rg
 ```
-#### Azure CLI
+
 ```sh
 az lock list --resource-group $rg --resource-name $r --namespace Microsoft.Web --resource-type sites --parent ""
 ```
 ## Delete
-#### PowerShell
+
 ```powershell
 $lockId = (Get-AzResourceLock -ResourceGroupName $rg -ResourceName $r -ResourceType Microsoft.Web/sites).LockId
+
 Remove-AzResourceLock -LockId $lockId
 ```
-#### Azure CLI
+
 ```sh
 lockid=$(az lock show --name LockSite --resource-group $rg --resource-type Microsoft.Web/sites --resource-name $r --output tsv --query id)
 az lock delete --ids $lockid

@@ -34,7 +34,7 @@ Budgets can be viewed and administered in the **Cost Management + Billing** blad
 
 # Tasks
 ## Create a budget
-#### Portal
+
 To create a budget, open **Cost Management + Billing**, then **Subscriptions**, select a subscription, then click **Budgets**. Then click **+ Add**, which produces a Create budget blade. The created budget can be seen in the **Budgets** blade. PowerShell commands used with budgets:
 - `Get-AzResourceGroup` retrieve Resource Group object
 - `Set-AzResourceGroup` apply a tag to a resource group with **no preexisting tags**
@@ -42,9 +42,9 @@ To create a budget, open **Cost Management + Billing**, then **Subscriptions**, 
 - `.Add()` method used to add tags to a resource group that **already has** tags.
 
 ## Configure resource quotas
-#### Portal
+
 To view resource quotas for a subscription, go to the subscription in Azure Portal and open the **Usage + quotas** blade. From there you can select resources and then click the **Request Increase** button.
-#### PowerShell
+
 View current usage of vCPU quotas
 ```powershell
 Get-AzVMUsage
@@ -54,10 +54,10 @@ View current usage of storage service
 Get-AzStorageUsage
 ```
 ## Configure Azure subscription policies
-#### Portal
+
 Create a policy definition (Portal)
 - (All Services) > Policy > Definitions: Both builtin and custom policies can be managed here.
-#### PowerShell
+
 Create a policy definition
 ```powershell
 New-AzPolicyDefinition -Name 'appendEnvironmentTag' -DisplayName 'Append Environment Tag' -Policy 'AppendDefaultTag.json' -Parameter 'AppendDefaultTagParams.json'
@@ -76,7 +76,7 @@ Remove policy assignment and definition
 Remove-AzPolicyAssignment -Id $assignment.ResourceId
 Remove-AzPolicyDefinition -Id $definition.ResourceId
 ```
-#### Azure CLI
+
 Define a policy
 ```sh
 az policy definition create --name 'allowedVMs' --description 'Only allow virtual machines in the defined SKUs' --mode ALL --rules '{...}' --params '{...}'
