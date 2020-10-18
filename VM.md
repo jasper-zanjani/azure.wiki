@@ -16,6 +16,7 @@
       - [RDP](#rdp)
     - [Backup](#backup)
     - [Create from image](#create-from-image)
+      - [SSH](#ssh)
     - [Resize](#resize)
     - [List](#list)
     - [Windows Server Core](#windows-server-core)
@@ -191,6 +192,12 @@ Specify a legacy unmanaged image for use in a new virtual machine (Azure CLI)
 ```sh
 az vm create --resource-group $rgName --name $vmName --image $osDiskUri --generate-ssh-keys
 ```
+#### SSH
+:point_right: [`Add-AzVMSSHPublicKey`](https://docs.microsoft.com/en-us/powershell/module/az.compute/add-azvmsshpublickey?view=azps-4.8.0)
+```powershell
+$VirtualMachine = Get-AzVM -ResourceGroupName "ResourceGroup11" -Name "VirtualMachine07"
+$VirtualMachine = Add-AzVMSshPublicKey -VM $VirtualMachine -KeyData "MIIDszCCApugAwIBAgIJALBV9YJCF/tAMA0GCSq12Ib3DQEB21QUAMEUxCzAJBgNV" -Path "/home/admin/.ssh/authorized_keys"
+```
 ### Resize
 ```powershell
 $rgName = "ExamRefRG"
@@ -327,28 +334,15 @@ $subnets += New-AzVirtualNetworkSubnetConfig -Name $subnet1Name -AddressPrefix $
 $subnets += New-AzVirtualNetworkSubnetConfig -Name $subnet2Name -AddressPrefix $subnet2AddressPrefix
 $vnet = New-AzVirtualNetwork -Name $vnetName -Location $location -AddressPrefix $vnetAddressSpace -Subnet $subnets
 $pip = New-AzPublicIpAddress -Name $ipName -ResourceGroupName $rgName -Location $location -AllocationMethod Dynamic -DomainNameLabel $dnsName
-
-# Add a rule to the network security group to allow RDP in
 $nsgRules = @()
 $nsgRules += New-AzNetworkSecurityRuleConfig -Name "RDP" -Description "RemoteDesktop" -Protocol Tcp -SourcePortRange "*" -DestinationPortRange "3389" -SourceAddressPrefix "*" -DestinationAddressPrefix "*" -Access Allow -Priority 110 -Direction Inbound
 $nsg = New-AzNetworkSecurityGroup -ResourceGroupName $resourceGroupName -Name "ExamREfNSG" -SecurityRules $nsgRules -Location $location
-
-# Create a network interface
 $nic = New-AzNetworkInterface -Name $nicNAme -ResourceGroupName $resourceGroupName -Location $location -SubnetId $vnet.Subnets[0].Id -PublicIpAddressId $pip.Id -NetworkSecurityGroupId $nsg.Id
 Add-AzVMNetworkInterface -VM $vm -NetworkInterface $nic
-```
-```powershell
-# Create a virtual machine configuration object with the `New-AzVMConfig` cmdlet
 $vm = New-AzVMConfig -VMName $vmName -VMSize $vmSize
-
-# Specify operating system and credentials
 Set-AzVMOperatingSystem -Windows -ComputerName $vmName -Credential $cred -ProvisionVMAgent -VM $vm
-
-# Specify the operating system image using `Set-AzVMSourceImage`
 Set-AzVMSourceImage -PublisherName $pubName -Offer $offerName -Skus $skuName -Version "latest" -VM $vm
 Set-AzVMOSDisk -CreateOption fromImage -VM $vm
-
-# Provision the virtual machine with `New-AzVM`
 New-AzVM -ResourceGroupName $resourceGroupName -Location $location -VM $vm
 ```
 
@@ -569,7 +563,7 @@ az vmss create --resource-group $rgName --name $ssName --image UbuntuLTS --authe
 ```
 
 ## Custom script extension
-Use the custom script extension
+Use the custom script extension to install packages and Windows features and roles to VMs
 ```powershell
 # Deploy the Active Directory Domain Services role
 Install-WindowsFeature -Name "AD-Domain-Services" -IncludeManagementTools -IncludeAllSubFeature

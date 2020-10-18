@@ -7,11 +7,8 @@
     - [Outputs](#outputs)
 - [Tasks](#tasks)
   - [Create a resource group](#create-a-resource-group)
-      - [Azure CLI](#azure-cli)
   - [Validate template](#validate-template)
-      - [Azure CLI](#azure-cli-1)
   - [Deploy template](#deploy-template)
-      - [Azure CLI](#azure-cli-2)
   - [ARM](#arm)
 
 # Notes
@@ -73,6 +70,11 @@ Create a storage account
   },
   "kind": "StorageV2",
   "properties": {} }
+```
+
+Create a Azure Data Explorer cluster
+```json
+
 ```
 ### Parameters
 ```json

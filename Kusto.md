@@ -1,9 +1,20 @@
 # Kusto Query Language
-:point_right: [Azure Data Explorer documentation](https://docs.microsoft.com/en-us/azure/data-explorer/)]
-- Explore tutorials
+- :point_right: [Azure Data Explorer documentation](https://docs.microsoft.com/en-us/azure/data-explorer/)]
+- :point_right: [How to start with Microsoft Azure Data Explorer](https://app.pluralsight.com/courses/2413d815-291e-4af4-a048-566402102229/table-of-contents)
+- :point_right: [KQL quick reference](https://docs.microsoft.com/en-us/azure/data-explorer/kql-quick-reference)
+- :point_right: [SQL to Kusto cheat sheet](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/sqlcheatsheet)
+- :point_Right: [Kusto.Explorer](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/tools/kusto-explorer)
 
-Kusto is a case-sensitive query language used with Azure Log Analytics and Azure Data Explorer.
+Kusto is a case-sensitive query language used with Azure Log Analytics and Azure Data Explorer. In Kusto documentation, "`T`" is a placeholder for a table.
 
+Azure Data Explorer (ADX) has two architectural elements
+- **Data Management**
+- **Engine**
+
+ADX does not hold large tables in a single table, rather it automatically shards them into **Extents**
+
+## Syntax
+### project
 Select columns to include, rename, or drop
 ```kusto
 T
@@ -13,7 +24,14 @@ T
     C=strcat("-",tostring(C)), // Calculate a new column C from the old C
     B=2*B                      // Calculate a new column B from the old B
 ```
+### take
+:point_right: [take](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/takeoperator)
+### count
+:point_right: [count](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/countoperator)
+
+Shorthand for `summarize count()`
 ## Examples
+### Movies
 id    | title               | director        | year | length_minutes
 :---  | :---                | :---            | :--- | :---
 1     | Toy Story           | John Lasseter   | 1995 | 81
@@ -33,7 +51,8 @@ id    | title               | director        | year | length_minutes
 
 Find the title of each film
 ```kusto
-Movies | project title
+Movies 
+| project title
 ```
 Number of reporting computers each hour <sup>AZ-103: 53</sup>
 ```kusto
@@ -48,4 +67,37 @@ Event
 | where (TimeGenerated > ago(1days))
 | summarize ErrorCount = count() by Computer
 | top 10 by ErrorCount desc
+```
+
+# Tasks
+Kusto clusters can be provisioned and Kusto databases created and manipulated using both PowerShell and Azure CLI.
+
+The Azure CLI `kusto` module will not be supported after 01/01/2021.
+
+```sh
+az extension add -n kusto
+```
+
+## Create cluster
+:point_right: [`New-AzKustoCluster`](https://docs.microsoft.com/en-us/powershell/module/az.kusto/new-azkustocluster?view=azps-4.8.0)
+```powershell
+New-AzKustoCluster -ResourceGroupName testrg -Name testnewkustocluster -Location 'East US' -SkuName Standard_D11_v2 -SkuTier Standard -EnableDoubleEncryption true
+```
+:point_right: [`az kusto cluster create`](https://docs.microsoft.com/en-us/cli/azure/kusto/cluster?view=azure-cli-latest#az_kusto_cluster_create)
+```sh
+az kusto cluster create --name --resource-group --sku
+```
+:point_right: [`az kusto database`](https://docs.microsoft.com/en-us/cli/azure/kusto/database?view=azure-cli-latest)
+```sh
+az kusto database create
+```
+## Create table
+```kql
+.create table starships (Name:string, Registry:string, Class:string, Crew:int32)
+.show tables
+.ingest into table starships h'
+```
+## Import data
+```kql
+.ingest into table T h'https://website/data.csv' with (ignoreFirstRecord=true)
 ```

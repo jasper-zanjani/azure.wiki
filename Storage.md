@@ -1,87 +1,49 @@
 - [Notes](#notes)
+  - [Restricting access](#restricting-access)
+  - [Storage account keys](#storage-account-keys)
+  - [SAS token](#sas-token)
   - [Azure File Service](#azure-file-service)
 - [Tasks](#tasks)
   - [Storage account](#storage-account)
     - [Create](#create)
-      - [Portal](#portal)
-      - [PowerShell](#powershell)
-      - [Azure CLI](#azure-cli)
     - [Change access tier](#change-access-tier)
-      - [PowerShell](#powershell-1)
     - [Change replication mode](#change-replication-mode)
-      - [PowerShell](#powershell-2)
-    - [Configure service endpoints](#configure-service-endpoints)
-      - [Portal](#portal-1)
+    - [Block Internet access](#block-internet-access)
   - [Storage account key](#storage-account-key)
     - [Read](#read)
-      - [Portal](#portal-2)
     - [Create](#create-1)
-      - [PowerShell](#powershell-3)
-      - [Azure CLI](#azure-cli-1)
   - [Azure File Share](#azure-file-share)
     - [Create](#create-2)
-      - [Portal](#portal-3)
-      - [PowerShell](#powershell-4)
-      - [Azure CLI](#azure-cli-2)
     - [Mount locally (Windows)](#mount-locally-windows)
       - [GUI](#gui)
       - [Command-prompt](#command-prompt)
-      - [PowerShell](#powershell-5)
   - [Azure Key Vault](#azure-key-vault)
     - [Create](#create-3)
-      - [PowerShell](#powershell-6)
-      - [Azure CLI](#azure-cli-3)
     - [Store a key](#store-a-key)
-      - [PowerShell](#powershell-7)
-      - [Azure CLI](#azure-cli-4)
   - [Azure sync group](#azure-sync-group)
     - [Create](#create-4)
-      - [Portal](#portal-4)
     - [Add endpoints to Azure File Sync Group](#add-endpoints-to-azure-file-sync-group)
-      - [Portal](#portal-5)
   - [Blobs](#blobs)
     - [Create](#create-5)
-      - [Azure CLI](#azure-cli-5)
       - [Command-prompt](#command-prompt-1)
     - [Read](#read-1)
       - [Command-prompt](#command-prompt-2)
     - [Copy blob between storage accounts using async blob copy service](#copy-blob-between-storage-accounts-using-async-blob-copy-service)
-      - [PowerShell](#powershell-8)
-      - [Azure CLI](#azure-cli-6)
       - [Command-prompt](#command-prompt-3)
     - [Monitor progress of the async blob copy](#monitor-progress-of-the-async-blob-copy)
-      - [PowerShell](#powershell-9)
-      - [Azure CLI](#azure-cli-7)
     - [Create SAS token](#create-sas-token)
-      - [PowerShell](#powershell-10)
-      - [Azure CLI](#azure-cli-8)
   - [Container](#container)
     - [Create](#create-6)
-      - [PowerShell](#powershell-11)
-      - [Azure CLI](#azure-cli-9)
   - [Ensure App Services, backup vault, and event hub have access to a storage account](#ensure-app-services-backup-vault-and-event-hub-have-access-to-a-storage-account)
-      - [PowerShell](#powershell-12)
   - [Renew storage account keys](#renew-storage-account-keys)
-      - [PowerShell](#powershell-13)
-      - [Azure CLI](#azure-cli-10)
   - [Troubleshoot Azure File Sync](#troubleshoot-azure-file-sync)
       - [Command-prompt](#command-prompt-4)
-      - [PowerShell](#powershell-14)
-  - [CDN](#cdn)
-    - [Publish content](#publish-content)
-      - [Portal](#portal-6)
-    - [Create profile](#create-profile)
-      - [Portal](#portal-7)
-    - [Create endpoint](#create-endpoint)
   - [Data](#data)
     - [Export](#export)
-      - [Portal](#portal-8)
     - [Import](#import)
       - [Command-prompt](#command-prompt-5)
-      - [Portal](#portal-9)
     - [Mount locally (Linux)](#mount-locally-linux)
   - [Monitoring using Log Analytics](#monitoring-using-log-analytics)
-      - [Portal](#portal-10)
 
 # Notes
 - AZ-103: [<code>2.1</code>](AZ-103#21-create-and-configure-storage-accounts "Create and configure storage accounts") 
@@ -102,7 +64,7 @@ Options that must be selected when creating a storage account:
   - General-purpose V1: does not support various access tiers.
   - Blob storage: specialized storage account used to store block and append blobs
 - **Replication mode**: Storage accounts can be freely moved between the following replication modes, except ZRS, in which case it is recommended to copy data to a new account.
-  - Locally-redundant storage (LRS): makes 3 local sychronous (within a single datacenter) copies 
+  - Locally-redundant storage (LRS): makes 3 local sychronous within the same Azure facility (zone)
   - Zone-redundant storage (ZRS): makes 3 synchronous copies across multiple availability zones; available for general-purpose v2 storage accounts at Standard performance tier only.
   - Geographically-redundant storage (GRS): makes 3 local synchronous copies plus 3 additional asynchronous copies (typically within 15 minutes, but no SLA) to a second data center far away from the primary region
   - Read-access geographically redundant storage (RA-GRS): makes 3 local synchronous copies plus 3 additional asynchronous copies to a second data center far away from the primary region, which has only read-only access
@@ -112,8 +74,16 @@ Options that must be selected when creating a storage account:
   - Archive blob storage access tier designed for long-term storage of infrequently-used data that can tolerate several hours of retrieval latency, remaining in the Archive tier for at least 180 days. It is stored offline and can take up to 15 hours for it to be "rehydrated" to the Cool or Hot tier before it can be accessed.
   - Premium providing high-performance access for frequently-used data on SSD, only available from the Block Blob storage account type.
 
-Because storage account keys provide write access, a storage account with a [`ReadOnly` resource lock](Locks) will not enumerate its storage account keys, and users with Read permission only will not be able to retrieve the keys either.
+## Restricting access
+Access can be restricted to specific [VNets](VNet) by creating a [**Virtual Network Service Endpoint**](#block-internet-access), however this still uses the public IP address.
 
+**Private Link** allows similar functionality using private IPs. :point_right: [What is Azure Private Link?](https://docs.microsoft.com/en-us/azure/private-link/private-link-overview)
+
+## Storage account keys
+Storage account keys were implemented early in the history of Azure and grant full access to the entire storage account. However, it is considered an anti-pattern to distribute this key; a [SAS token](#sas-token) should be [generated](#create-sas-token) for every stored item to be distributed. Because storage account keys provide write access, a storage account with a [`ReadOnly` resource lock](Locks) will not enumerate its storage account keys, and users with Read permission only will not be able to retrieve the keys either.
+
+## SAS token
+SAS tokens are generated from a storage account key; if the key is invalidated then so are all SAS tokens generated from it. The user delegation SAS token itself is meant to be **appended** to the end of the blob's URI.
 
 ## Azure File Service
 - AZ-103: [<code>2.3</code>](AZ-103#23-configure-azure-files "Configure Azure files")
@@ -132,15 +102,12 @@ Storage accounts are managed through **Azure Resource Manager** and management o
 The **storage firewall** controls IP addresses and VNets can access the storage account and applies to all storage account services.
 
 For blob storage only, an additional access control is available. By default, no public read access is enabled for anonymous users, but users with RBAC rights or with the storage account name and key can have access. This can be done through ARM APIs, the Portal, or Azure Storage Explorer. Container access levels:
-  - No public read access: container and blobs can only be accessed by storage account owner  (default for new containers)
-  - Public read-only access for blobs only (container data is not available, and anonymous clients cannot enumerate the blobs within the container)
-  - Full public read-only access: all container and blob data can be read by anonymous requests:
+- No public read access: container and blobs can only be accessed by storage account owner  (default for new containers)
+- Public read-only access for blobs only (container data is not available, and anonymous clients cannot enumerate the blobs within the container)
+- Full public read-only access: all container and blob data can be read by anonymous requests:
 
 **Access keys** grant full access to all data in all services of a storage account and represent the simplest and most powerful control over access. Access keys are typically used by applications for access to Azure storage, either through a **Shared Access Signature (SAS)** token or directly accessing the storage itself with the name and key.
 
-Users can use Azure as a CDN cache, reducing load from website. Content is cached by the CDN until its **time-to-live (TTL)** elapses, which can be controlled in the HTTP response from the origin server.
-
-Permanently removing content from the CDN requires it be first removed from the origin servers, meaning if the content is in a storage account it should be set to private or deleted from the storage, or the container itself should be deleted. Cached copies may remain in the CDN endpoint until the TTL has expired, unless it is **purged**.\
 Custom domains can be used by implementing **CNAME** DNS records, which are used in DNS to map alias domain names to the "canonical" name.
 
 # Tasks
@@ -168,7 +135,10 @@ Set-AzStorageAccount -ResourceGroupName RG -Name $accountName -AccessTier Cool -
 ```powershell
 Set-AzStorageAccount -ResourceGroupName $resourceGroup -Name $accountName -SkuName $type
 ```
-### Configure service endpoints
+### Block Internet access
+AZ-103 p. 112
+
+![](img/az-vnet-endpoint.jpg)
 
 1. Specify `Microsoft.Storage` in the service endpoint settings of the VNet subnet
 2. Configure which VNets can access a particular storage account
@@ -328,7 +298,6 @@ $copiedBlob | Get-AzStorageBlobCopyState
 az storage blob show --account-name $destStorageAccount --account-key $destStorageKey --container-name $destContainer --name $blobName
 ```
 ### Create SAS token
-
 AZ-103: p. 117
 ```powershell
 $storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $accountName
@@ -396,26 +365,6 @@ Error message "This server is already registered during registration"
 Import-Module "C:\Program Files\Azure\StorageSyncAgent\StorageSync.Management.ServerCmdlets.dll"
 Reset-StorageSyncServer
 ```
-## CDN
-### Publish content
-
-Publish content in a CDN endpoint (Portal)
-1. Create a new CDN profile
-2. Add an endpoint to the profile
-### Create profile
-
-Create a new CDN profile (Portal)
-1. Click **Create a resource** 
-2. Click **Web**
-3. Click **CDN**, opening the CDN profile blade
-4. Specify name for the profile, name of the resource group, region, and pricing tier.
-5. Click **Create**
-### Create endpoint
-Add an endpoint to a CDN profile (Portal)
-1. Open the CDN Profile
-2. Click **+ Endpoint** button
-3. Specify unique name, configuration for origin settings such as type, host header, and origin port for HTTP and HTTPS.
-4. Click **Add** button
 ## Data
 ### Export
 
