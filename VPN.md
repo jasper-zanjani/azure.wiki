@@ -1,16 +1,14 @@
+- [Notes](#notes)
 - [Tasks](#tasks)
   - [Create local network gateway](#create-local-network-gateway)
-      - [PowerShell](#powershell)
-      - [Azure CLI](#azure-cli)
   - [Create a VPN Gateway](#create-a-vpn-gateway)
-      - [PowerShell](#powershell-1)
-      - [Azure CLI](#azure-cli-1)
   - [Create a VPN gateway and VNet peering](#create-a-vpn-gateway-and-vnet-peering)
-      - [PowerShell](#powershell-2)
-      - [Azure CLI](#azure-cli-2)
   - [Use VPN Troubleshoot](#use-vpn-troubleshoot)
-      - [PowerShell](#powershell-3)
-      - [Azure CLI](#azure-cli-3)
+
+- AZ-103: [<code>4.7</code>](AZ-103#47-integrate-on-premises-network-with-azure-vnets "Integrate on-premises network with Azure VNets")
+
+# Notes
+VPN Gateways must be deployed to a dedicated **gateway subnet** with a minimum size of CIDR /29, although a CIDR /27 address block is recommended. VPN connections between an on-premises network and a VNet are only possible if the network ranges do not overlap.
 
 # Tasks
 ## Create local network gateway

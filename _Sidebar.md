@@ -21,6 +21,7 @@
   - [Network Security Groups](NSG)
   - [Network Watcher](Network-Watcher)
   - [VNets](VNet)
+  - [VPN](VPN)
 - [RBAC](RBAC)
 - [Resources](Resources)
 - [Services](Services)
