@@ -1,0 +1,1 @@
+**Azure Application Gateway** is used to load balance a large-scale set using more than 100 instances in place of [**Azure Load Balancer**](Load-Balancer). <sup>AZ-103: p. 223</sup>

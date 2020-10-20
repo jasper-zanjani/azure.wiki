@@ -16,6 +16,7 @@
   - [Configure IIS using Custom Script Extension](Task-Enable-IIS)
 - [DNS](Azure-DNS)
 - [Monitoring](Monitoring)
+  - [Kusto](Kusto)
   - [Alerts](Alerts)
 - Networking
   - [Network Security Groups](NSG)

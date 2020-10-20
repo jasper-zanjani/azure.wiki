@@ -1,55 +1,36 @@
 - [Notes](#notes)
-  - [Restricting access](#restricting-access)
-  - [Storage account keys](#storage-account-keys)
-  - [SAS token](#sas-token)
+  - [Access](#access)
+    - [Shared key access](#shared-key-access)
+    - [SAS token](#sas-token)
   - [Azure File Service](#azure-file-service)
 - [Tasks](#tasks)
-  - [Storage account](#storage-account)
-    - [Create](#create)
-    - [Change access tier](#change-access-tier)
-    - [Change replication mode](#change-replication-mode)
+    - [Create storage account](#create-storage-account)
+    - [Change access tier of storage account](#change-access-tier-of-storage-account)
+    - [Change replication mode of storage account](#change-replication-mode-of-storage-account)
     - [Block Internet access](#block-internet-access)
-  - [Storage account key](#storage-account-key)
-    - [Read](#read)
-    - [Create](#create-1)
-  - [Azure File Share](#azure-file-share)
-    - [Create](#create-2)
-    - [Mount locally (Windows)](#mount-locally-windows)
-      - [GUI](#gui)
-      - [Command-prompt](#command-prompt)
-  - [Azure Key Vault](#azure-key-vault)
-    - [Create](#create-3)
-    - [Store a key](#store-a-key)
-  - [Azure sync group](#azure-sync-group)
-    - [Create](#create-4)
+    - [Retrieve storage account key](#retrieve-storage-account-key)
+    - [Renew storage account keys](#renew-storage-account-keys)
+    - [Create Azure File Share](#create-azure-file-share)
+    - [Mount Azure File Share locally (Windows)](#mount-azure-file-share-locally-windows)
+    - [Mount Azure File Share locally (Linux)](#mount-azure-file-share-locally-linux)
+    - [Create Azure Key Vault](#create-azure-key-vault)
+    - [Create key in Azure Key Vault](#create-key-in-azure-key-vault)
+    - [Create Azure sync group](#create-azure-sync-group)
     - [Add endpoints to Azure File Sync Group](#add-endpoints-to-azure-file-sync-group)
-  - [Blobs](#blobs)
-    - [Create](#create-5)
-      - [Command-prompt](#command-prompt-1)
-    - [Read](#read-1)
-      - [Command-prompt](#command-prompt-2)
-    - [Copy blob between storage accounts using async blob copy service](#copy-blob-between-storage-accounts-using-async-blob-copy-service)
-      - [Command-prompt](#command-prompt-3)
+    - [Upload blob](#upload-blob)
+    - [Copy blob](#copy-blob)
     - [Monitor progress of the async blob copy](#monitor-progress-of-the-async-blob-copy)
     - [Create SAS token](#create-sas-token)
-  - [Container](#container)
-    - [Create](#create-6)
-  - [Ensure App Services, backup vault, and event hub have access to a storage account](#ensure-app-services-backup-vault-and-event-hub-have-access-to-a-storage-account)
-  - [Renew storage account keys](#renew-storage-account-keys)
-  - [Troubleshoot Azure File Sync](#troubleshoot-azure-file-sync)
-      - [Command-prompt](#command-prompt-4)
-  - [Data](#data)
-    - [Export](#export)
-    - [Import](#import)
-      - [Command-prompt](#command-prompt-5)
-    - [Mount locally (Linux)](#mount-locally-linux)
-  - [Monitoring using Log Analytics](#monitoring-using-log-analytics)
+    - [Create container](#create-container)
+    - [Ensure App Services, backup vault, and event hub have access to a storage account](#ensure-app-services-backup-vault-and-event-hub-have-access-to-a-storage-account)
+    - [Troubleshoot Azure File Sync](#troubleshoot-azure-file-sync)
+    - [Monitoring using Log Analytics](#monitoring-using-log-analytics)
 
 # Notes
 - AZ-103: [<code>2.1</code>](AZ-103#21-create-and-configure-storage-accounts "Create and configure storage accounts") 
 - AZ-104: [<code>2.1</code>](AZ-104#21-manage-storage-accounts "Manage storage accounts")
 
-There are **four storage services** provided within each storage account:
+There are four **services** provided within each storage account:
 1. **Blobs** provides a highly scalable service for storing arbitrary data objects, such as text or binary data. There can be multiple **containers** within a storage account, and a container can have its own folder structure. There are three types of blob: **page**, **block**, and **append** blobs.
 2. **Tables** provides a NoSQL-style store for storing structured data. Tables in Azure storage do not require a fixed schema, thus different entries in the same table can have different fields
 3. **Queues** provides reliable message queueing between application components
@@ -65,7 +46,7 @@ Options that must be selected when creating a storage account:
   - Blob storage: specialized storage account used to store block and append blobs
 - **Replication mode**: Storage accounts can be freely moved between the following replication modes, except ZRS, in which case it is recommended to copy data to a new account.
   - Locally-redundant storage (LRS): makes 3 local sychronous within the same Azure facility (zone)
-  - Zone-redundant storage (ZRS): makes 3 synchronous copies across multiple availability zones; available for general-purpose v2 storage accounts at Standard performance tier only.
+  - Zone-redundant storage (ZRS): makes 3 synchronous copies across multiple availability zones; available for general-purpose v2 storage accounts at Standard performance tier only. 
   - Geographically-redundant storage (GRS): makes 3 local synchronous copies plus 3 additional asynchronous copies (typically within 15 minutes, but no SLA) to a second data center far away from the primary region
   - Read-access geographically redundant storage (RA-GRS): makes 3 local synchronous copies plus 3 additional asynchronous copies to a second data center far away from the primary region, which has only read-only access
 - **Access tier**: Both Blob and StorageV1 can be upgraded to StorageV2, a process which is irreversible. 
@@ -74,22 +55,29 @@ Options that must be selected when creating a storage account:
   - Archive blob storage access tier designed for long-term storage of infrequently-used data that can tolerate several hours of retrieval latency, remaining in the Archive tier for at least 180 days. It is stored offline and can take up to 15 hours for it to be "rehydrated" to the Cool or Hot tier before it can be accessed.
   - Premium providing high-performance access for frequently-used data on SSD, only available from the Block Blob storage account type.
 
-## Restricting access
+## Access
+Public access can be restricted at the container level on container creation.
+
+Access can also be switched between [**Shared Key**-based authentication (relying on storage account keys)](#shared-key-access) and [Azure AD authentication](Azure-AD), where a [RBAC](RBAC) role determines access to a Container. :point_right: [Authorize access to blobs and queues using Azure Active Directory](https://docs.microsoft.com/en-us/azure/storage/common/storage-auth-aad)
+
 Access can be restricted to specific [VNets](VNet) by creating a [**Virtual Network Service Endpoint**](#block-internet-access), however this still uses the public IP address.
 
 **Private Link** allows similar functionality using private IPs. :point_right: [What is Azure Private Link?](https://docs.microsoft.com/en-us/azure/private-link/private-link-overview)
 
-## Storage account keys
-Storage account keys were implemented early in the history of Azure and grant full access to the entire storage account. However, it is considered an anti-pattern to distribute this key; a [SAS token](#sas-token) should be [generated](#create-sas-token) for every stored item to be distributed. Because storage account keys provide write access, a storage account with a [`ReadOnly` resource lock](Locks) will not enumerate its storage account keys, and users with Read permission only will not be able to retrieve the keys either.
+### Shared key access
+Storage account keys were implemented early in the history of Azure and grant full access to the entire storage account. However, it is considered an anti-pattern to distribute this key; a [SAS token](#sas-token) should be [generated](#create-sas-token) for every stored item to be distributed. 
 
-## SAS token
-SAS tokens are generated from a storage account key; if the key is invalidated then so are all SAS tokens generated from it. The user delegation SAS token itself is meant to be **appended** to the end of the blob's URI.
+Because storage account keys provide write access, a storage account with a [`ReadOnly` resource lock](Locks) will not enumerate its storage account keys, and users with Read permission only will not be able to retrieve the keys either.
+
+### SAS token
+SAS tokens are generated from a storage account key; if the key is invalidated then so are all SAS tokens generated from it. The user delegation SAS token itself is meant to be **appended** to the end of the blob's URI.<sup>[CloudSkills](https://portal.cloudskills.io/products/azure-administrator-az-104-exam-prep-course/categories/2692678/posts/8980118 "Manage storage accounts"): 40:00</sup>
 
 ## Azure File Service
 - AZ-103: [<code>2.3</code>](AZ-103#23-configure-azure-files "Configure Azure files")
 - AZ-104: [<code>2.3</code>](AZ-104#23-configure-azure-files-and-azure-blob-storage "Configure Azure files and Azure blob storage")
 
 **Azure File Service** allows you to create one or more file shares in the cloud (up to 5 TB per share), similar to a regular Windows File Server. It supports the SMB protocol, so you can connect directly to a file share from outside of Azure, if traffic to port 445 is allowed through the LAN and ISP. It can also be mapped within Windows.
+
 **Azure File Sync** extends Azure File Service to allow on-premises file services to be extended to Azure while maintaining performance and compatibility.
 
 Use cases:
@@ -111,9 +99,7 @@ For blob storage only, an additional access control is available. By default, no
 Custom domains can be used by implementing **CNAME** DNS records, which are used in DNS to map alias domain names to the "canonical" name.
 
 # Tasks
-## Storage account
-### Create
-
+### Create storage account
 Click **Create a resouce**, then **Storage**, then **Storage account**. Choose a **globally** unique name for the account, containing lower-case characters and digits only.
 
 AZ-103: p. 107
@@ -125,12 +111,11 @@ AZ-103: p. 108
 ```sh
 az storage account create --name $accountName --resource-group $resourceGroup -location $location --sku $sku
 ```
-### Change access tier
-
+### Change access tier of storage account
 ```powershell
 Set-AzStorageAccount -ResourceGroupName RG -Name $accountName -AccessTier Cool -Force
 ```
-### Change replication mode
+### Change replication mode of storage account
 
 ```powershell
 Set-AzStorageAccount -ResourceGroupName $resourceGroup -Name $accountName -SkuName $type
@@ -142,27 +127,21 @@ AZ-103 p. 112
 
 1. Specify `Microsoft.Storage` in the service endpoint settings of the VNet subnet
 2. Configure which VNets can access a particular storage account
-## Storage account key
-### Read
-
+### Retrieve storage account key
 1. Open storage account
 2. Open **Access keys** blade
-### Create
-
+### Renew storage account keys
+AZ-103 p. 114
 ```powershell
 New-AzStorageAccountKey
 ```
-
 ```sh
 az storage account keys renew
 ```
-## Azure File Share
-### Create
-
+### Create Azure File Share
 1. Open a standard Azure storage account (not premium)
 2. **Files**
 3. **+ File Share** button
-
 
 AZ-103: p. 149
 ```powershell
@@ -171,15 +150,12 @@ $context = New-AzStorageContext -StorageAccountName $storageAccount -StorageAcco
 
 New-AzStorageShare -Name $shareName -Context $context
 ```
-
-AZ-103: p. 149
-```powershell
+```sh
 constring=$(az storage account show-connection-string -n $storageAccountName)
 
 az storage share create --name $shareName --quota 2048 --connection-string $constring
 ```
-### Mount locally (Windows)
-#### GUI
+### Mount Azure File Share locally (Windows)
 Connect to and mount an Azure File Share (Windows File Explorer)
 1. Right-click on **This PC**
 2. Click **Map Network Drive** option
@@ -189,7 +165,6 @@ Connect to and mount an Azure File Share (Windows File Explorer)
 6. In the dialog box that opens login with the username: `AZURE\<storageName>`
 7. Password should be access key for the storage account
 
-#### Command-prompt
 ```cmd
 net use x \\erstandard01.file.core.windows.net\logs /u:AZURE\erstandard01 <accessKey>
 ```
@@ -204,8 +179,12 @@ $acctKey = ConvertTo-SecureString -String $storageKey -AsPlainText -Force
 $credential = New-Object System.Management.Automation.PSCredential -ArgumentList "Azure\$storageName", $acctKey
 New-PSDrive -Name "Z" -PSProvider FileSystem -Root "\\$storageName.file.core.windows.net\$shareName" -Credential $credential
 ```
-## Azure Key Vault
-### Create
+### Mount Azure File Share locally (Linux)
+Mounting to `/logs`
+```sh
+sudo mount -t cifs //$storageAccount.file.core.windows.net/logs /logs -o "vers=3.0,username=$storageAccount,password=$storageAccountKey,dir_mode=0777,file_mode=0777,sec=ntlmssp"
+```
+### Create Azure Key Vault
 
 AZ-103 p. 115
 ```powershell
@@ -214,16 +193,13 @@ $key = Add-AzKeyVaultKey -VaultName $vaultName -Name $keyName -Destination 'Soft
 $storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageAccount 
 $secretvalue = ConvertTo-SecureString $storageKey[0].Value -AsPlainText -Force
 $secret = Set-AzKeyVaultSecret -VaultName $vaultName -Name $secretName -SecretValue  $secretvalue
- ```
-
-AZ-103 p. 115
+```
 ```sh
 az keyvault create --name $vaultName --resource-group $rgName --location $location
 az keyvault key create --vault-name "$vaultName" --name $keyName --protection "software"
 az keyvault secret set --vault-name "$vaultName" --name "$secretName" --value "$secretValue"
 ```
-### Store a key
-
+### Create key in Azure Key Vault
 ```powershell
 $key = Add-AzKeyVaultKey -VaultName $vaultName -Name $keyName -Destination 'Software'
 $storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageAccount 
@@ -231,38 +207,31 @@ $secretvalue = ConvertTo-SecureString $storageKey[0].Value -AsPlainText -Force
 
 $secret = Set-AzKeyVaultSecret -VaultName $vaultName -Name $secretName -SecretValue $secretvalue
 ```
-
 ```sh
 az keyvault key create --vault-name $vaultName --name $keyName --protection "software"
 az keyvault secret set --vault-name $vaultName --name $secretName --value $secretValue
 ```
-## Azure sync group
-### Create
+### Create Azure sync group
 
 Specify name of sync group in dialog after creating an Azure File Sync
 ### Add endpoints to Azure File Sync Group
 
 1. Register a server to the sync group by installing **Azure File Sync agent** on each server. When installing, you sign in with your subscription's credentials, then register the server by providing the Subscription, Resource Group, and Storage Sync Service names.
 2. Click **Add Server Endpoint**. This will display a dropdown of all servers with the agent installed and associated with the sync service.
-## Blobs
-### Create
-
+### Upload blob
 AZ-103: p. 133
 ```sh
 az storage blob upload --container-name $containerName --account-name $accountName --account-key $accountKey --file $file --name $blobName
 ```
-#### Command-prompt
 Upload a blob to a container (AzCopy)
 ```cmd
 AzCopy copy localFilePath https://storageAccount.blob.core.windows.net/destinationContainer/path/to/blob?SASToken
 ```
-### Read
-#### Command-prompt
+### Copy blob
 Download a blob from a container (AzCopy)
 ```cmd
 AzCopy copy https://storageAccount.blob.core.windows.net/sourceContainer/path/to/blob?SASToken localFilePath
 ```
-### Copy blob between storage accounts using async blob copy service
 
 AZ-103: p. 125
 ```powershell
@@ -283,17 +252,14 @@ AZ-103: p. 127
 ```sh
 az storage blob copy start --account-name $destStorageAccount --account-key $destStorageKey --destination-blob $blobName --source-account-name $srcStorageAccount --source-container $srcContainer --source-blob $blobName --source-account-key $srcStorageKey
 ```
-#### Command-prompt
 Use AzCopy to copy a blob
 ```cmd
 AzCopy /Source:https://sourceblob.blob.core.windows.net/sourcecontainer/ /Dest:https://deststorage.blob.core.windows.net/destcontainer/ /SourceKey:sourcekey /DestKey:destkey /Pattern:disk1.vhd
 ```
 ### Monitor progress of the async blob copy
-
 ```powershell
 $copiedBlob | Get-AzStorageBlobCopyState
 ```
-
 ```sh
 az storage blob show --account-name $destStorageAccount --account-key $destStorageKey --container-name $destContainer --name $blobName
 ```
@@ -307,13 +273,10 @@ $endTime = $startTime.AddHours(4)
 
 New-AzStorageBlobSASToken -Container $container -Blob $blob -Permission "rwd" -StartTime $startTime -ExpiryTime $startTime.AddHours(4) -Context $context
 ```
-
 ```sh
 az storage blob generate-sas --account-name "storageAccount" --account-key $storageAccountKey --container-name $container --name $blobName --permissions r --expiry "2019-05-31"
 ```
-## Container
-### Create
-
+### Create container
 ```powershell
 $storageKey = Get-AzStorageAccountKey -Name $storageAccount -ResourceGroupName $resourceGroup
 $context = New-AzStorageContext -StorageAccountName $storageAccount -StorageAccountKey $storageKey.Value[0]
@@ -325,11 +288,10 @@ Upload file as blob to new container
 ```powershell
 Set-AzStorageBlobContent -File $localFile -Container $container -Blob $blobName
 ```
-
 ```sh
 az storage container create --account-name $storageaccount --name $containername --public-access off
 ```
-## Ensure App Services, backup vault, and event hub have access to a storage account
+### Ensure App Services, backup vault, and event hub have access to a storage account
 
 ```powershell
 Get-AzVirtualNetwork -ResourceGroupName RG01 -Name VNET01 |
@@ -341,74 +303,21 @@ Get-AzVirtualNetworkSubnetConfig -Name VSUBNET01
 Add-AzStorageAccountNetworkRule -ResourceGroupName VNET01 -Name Storage01 -VirtualNetworkResourceId $subnet.Id
 Update-AzStorageAccountNetworkRuleSet -ResourceGroupName RG01 -Name STORAGE01 -Bypass Azure.Services
 ```
-## Renew storage account keys
-AZ-103 p. 114
-
-```powershell
-New-AzStorageAccountKey
-```
-
-```sh
-az storage account keys renew
-```
-## Troubleshoot Azure File Sync
+### Troubleshoot Azure File Sync
 Several procedures to be used when Azure File Sync is having issues
-#### Command-prompt
+
 Collect logs to troubleshoot issues with Azure File Sync agent installation
 ```
 StorageSyncAgent.msi /l*v AFSInstaller.log
 ```
-
 Remove the server from registered sync group
 Error message "This server is already registered during registration"
 ```powershell
 Import-Module "C:\Program Files\Azure\StorageSyncAgent\StorageSync.Management.ServerCmdlets.dll"
 Reset-StorageSyncServer
 ```
-## Data
-### Export
 
-Export data (Portal)
-1. From **All Services** open **Import/Export Jobs**
-2. Open **Create Import/Export Job**
-3. Select **Basics** tab
-4. Choose **Export From Azure**, specifying job name and resource group to contain the job
-5. Select **Job Details** tab
-6. Select which storage account to export from and choose blobs to export.
-7. Select **Return Shipping Info**
-8. Specify carrier information and address for disks to be shipped to
-9. Select **Summary** tab
-10. Click OK
-### Import
-#### Command-prompt
-Import data
-1. Install Azure Import/Export tool
-2. Prepare drives and copy data to drives. Specify destination storage account key, BitLocker key (available from Portal), and log directory, among other parameters, in the first session
-```cmd
-WAImportExport.exe PrepImport /j:JournalFile /id:SessionId /logdir:LogDirectory /t:SourceDriveLetter /srcdir/SourceFolder /dstdir:DestinationPath
-```
-3. Create an import job through the Portal
-
-Create an import job (Portal)
-1. From **All Services** open **Import/Export Jobs**
-2. Open **Create Import/Export Job**
-3. Select **Basics** tab
-4. Select **Import into Azure**, specifying job name and resource group to contain the job
-5. Select **Job Details** tab
-6. Choose journal file created with the Import/Export Tool
-7. Select **Return Shipping Info**
-8. Specify carrier information and return address
-9. Select **Summary** tab
-10. Click OK
-11. Physically ship disks to Microsoft
-
-### Mount locally (Linux)
-Mounting to `/logs`
-```sh
-sudo mount -t cifs //$storageAccount.file.core.windows.net/logs /logs -o "vers=3.0,username=$storageAccount,password=$storageAccountKey,dir_mode=0777,file_mode=0777,sec=ntlmssp"
-```
-## Monitoring using Log Analytics
-
+### Monitoring using Log Analytics
 Access Activity Log data (Portal)
 1. Find **Management + Governance** in **All Services**
 2. Open **Activity Log**

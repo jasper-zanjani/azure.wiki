@@ -1,15 +1,10 @@
 - [Notes](#notes)
   - [Cost center quotas](#cost-center-quotas)
 - [Tasks](#tasks)
+    - [Display subscription ID](#display-subscription-id)
   - [Create a budget](#create-a-budget)
-      - [Portal](#portal)
   - [Configure resource quotas](#configure-resource-quotas)
-      - [Portal](#portal-1)
-      - [PowerShell](#powershell)
   - [Configure Azure subscription policies](#configure-azure-subscription-policies)
-      - [Portal](#portal-2)
-      - [PowerShell](#powershell-1)
-      - [Azure CLI](#azure-cli)
 
 - AZ-103: [<code>1.1</code>](AZ-103#11-manage-azure-subscriptions "Manage Azure subscriptions")
 - AZ-104: [<code>1.3</code>](AZ-104#13-manage-subscriptions-and-governance "Manage subscriptions and governance")
@@ -33,6 +28,13 @@ Budgets can be viewed and administered in the **Cost Management + Billing** blad
 
 
 # Tasks
+### Display subscription ID
+```powershell
+Get-AzSubscription
+```
+```sh
+az account show
+```
 ## Create a budget
 
 To create a budget, open **Cost Management + Billing**, then **Subscriptions**, select a subscription, then click **Budgets**. Then click **+ Add**, which produces a Create budget blade. The created budget can be seen in the **Budgets** blade. PowerShell commands used with budgets:

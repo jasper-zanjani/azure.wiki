@@ -1,17 +1,31 @@
-# Kusto Query Language
-- :point_right: [Azure Data Explorer documentation](https://docs.microsoft.com/en-us/azure/data-explorer/)]
-- :point_right: [How to start with Microsoft Azure Data Explorer](https://app.pluralsight.com/courses/2413d815-291e-4af4-a048-566402102229/table-of-contents)
-- :point_right: [KQL quick reference](https://docs.microsoft.com/en-us/azure/data-explorer/kql-quick-reference)
-- :point_right: [SQL to Kusto cheat sheet](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/sqlcheatsheet)
-- :point_Right: [Kusto.Explorer](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/tools/kusto-explorer)
+- [Azure Data Explorer](#azure-data-explorer)
+- [Kusto Query Language](#kusto-query-language)
+  - [Syntax](#syntax)
+    - [project](#project)
+    - [take](#take)
+    - [count](#count)
+  - [Examples](#examples)
+    - [Movies](#movies)
+- [Tasks](#tasks)
+  - [Create cluster](#create-cluster)
+  - [Create table](#create-table)
+  - [Import data](#import-data)
 
-Kusto is a case-sensitive query language used with Azure Log Analytics and Azure Data Explorer. In Kusto documentation, "`T`" is a placeholder for a table.
-
-Azure Data Explorer (ADX) has two architectural elements
+# Azure Data Explorer
+**Azure Data Explorer (ADX)** has two architectural elements
 - **Data Management**
 - **Engine**
 
 ADX does not hold large tables in a single table, rather it automatically shards them into **Extents**
+
+# Kusto Query Language
+- :point_right: [Azure Data Explorer documentation](https://docs.microsoft.com/en-us/azure/data-explorer/)
+- :point_right: [How to start with Microsoft Azure Data Explorer](https://app.pluralsight.com/courses/2413d815-291e-4af4-a048-566402102229/table-of-contents)
+- :point_right: [KQL quick reference](https://docs.microsoft.com/en-us/azure/data-explorer/kql-quick-reference)
+- :point_right: [SQL to Kusto cheat sheet](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/sqlcheatsheet)
+- :point_right: [Kusto.Explorer](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/tools/kusto-explorer)
+
+Kusto is a case-sensitive query language used with Azure Log Analytics and Azure Data Explorer. In Kusto documentation, "`T`" is a placeholder for a table.
 
 ## Syntax
 ### project
