@@ -1,5 +1,4 @@
 - [Notes](#notes)
-  - [Backups](#backups)
   - [Images](#images)
   - [Storage](#storage)
   - [High availability](#high-availability)
@@ -10,17 +9,11 @@
   - [VM](#vm)
     - [Find Marketplace image](#find-marketplace-image)
     - [Access](#access)
-      - [Remote PowerShell](#remote-powershell)
-      - [Invoking a command on a VM](#invoking-a-command-on-a-vm)
-      - [Firewall](#firewall)
-      - [RDP](#rdp)
     - [Backup](#backup)
     - [Create from image](#create-from-image)
-      - [SSH](#ssh)
     - [Resize](#resize)
     - [List](#list)
     - [Windows Server Core](#windows-server-core)
-      - [Azure PowerShell](#azure-powershell)
     - [Display status](#display-status)
     - [Add NIC](#add-nic)
     - [Redeploy](#redeploy)
@@ -44,14 +37,14 @@
   - [VMSS](#vmss)
   - [Custom script extension](#custom-script-extension)
   - [Create availability set](#create-availability-set)
+    - [Invoke a command on a VM](#invoke-a-command-on-a-vm)
 
 # Notes
 **Virtual Machines** represent Azure's **IaaS** product.
 
 A **host group** has to be created and placed in a resource group and associated with a location and availability zone and assigned a fault domain. A host then has to be created, a size specified, and associated with a host group. Any VM intended to run on the host has to be created in the same location and availability zone and associated with the host in the **Advanced** tab.
 
-## Backups
-Backups are integrated into Portal and clickable from the VM blade. You have to specify a **Recovery Services vault** and a **Backup policy**. The policy can specify frequency of backups, and other settings. Using Backup service costs $10 per VM plus the cost of used storage.
+[Backups](Azure-Backup) are integrated into Portal and clickable from the VM blade. You have to specify a **Recovery Services vault** and a **Backup policy**. The policy can specify frequency of backups, and other settings. Using Backup service costs $10 per VM plus the cost of used storage.
 
 2 methods to restore data after backing up a VM to Azure Backup:
 1. Restore a recovery point as a new VM
@@ -219,6 +212,10 @@ az vm resize --resource-group $rgName --name $vmName --size Standard_DS3_v2
 See which VMs are running
 ```sh
 az vm list --resource-group $RESOURCEGROUP --output table
+```
+Display just one
+```sh
+az vm show -g $g -n $n --query id
 ```
 ### Windows Server Core
 #### Azure PowerShell
@@ -607,4 +604,25 @@ avSetName="WebAVSet"
 location="WestUS"
 
 az vm availability-set create --name $avSetName --resource-group $rgName --platform-fault-domain-count 3 --platform-update-domain-count 10
+```
+### Invoke a command on a VM
+Run a shell script, `$script` can be supplied inline
+```sh
+az vm run-command invoke --command-id RunShellScript --scripts $script
+```
+Parameters can be passed to the script argument
+```sh
+az vm run-command invoke --command-id RunShellScript --scripts 'echo $1 $2' --parameters hello world
+```
+Run a PowerShell script
+```sh
+az vm run-command invoke --command-id RunPowerShellScript -n Socrates -g RG 
+```
+Run a script file
+```sh
+az vm run-command invoke --command-id RunPowerShellScript -n Socrates -g RG --scripts @script.ps1 --parameters 'arg1=somefoo' 'arg2=somebar'
+```
+Available values for **command-id** can be enumerated:
+```sh
+az vm run-command list
 ```

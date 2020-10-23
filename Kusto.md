@@ -7,9 +7,8 @@
   - [Examples](#examples)
     - [Movies](#movies)
 - [Tasks](#tasks)
-  - [Create cluster](#create-cluster)
-  - [Create table](#create-table)
-  - [Import data](#import-data)
+    - [Create cluster](#create-cluster)
+    - [Start new table](#start-new-table)
 
 # Azure Data Explorer
 **Azure Data Explorer (ADX)** has two architectural elements
@@ -92,7 +91,7 @@ The Azure CLI `kusto` module will not be supported after 01/01/2021.
 az extension add -n kusto
 ```
 
-## Create cluster
+### Create cluster
 :point_right: [`New-AzKustoCluster`](https://docs.microsoft.com/en-us/powershell/module/az.kusto/new-azkustocluster?view=azps-4.8.0)
 ```powershell
 New-AzKustoCluster -ResourceGroupName testrg -Name testnewkustocluster -Location 'East US' -SkuName Standard_D11_v2 -SkuTier Standard -EnableDoubleEncryption true
@@ -105,13 +104,25 @@ az kusto cluster create --name --resource-group --sku
 ```sh
 az kusto database create
 ```
-## Create table
-```kql
-.create table starships (Name:string, Registry:string, Class:string, Crew:int32)
-.show tables
-.ingest into table starships h'
+### Start new table
+Create table
 ```
-## Import data
-```kql
+.create table starships (Name:string, Registry:string, Class:string, Crew:int32)
+```
+Import data
+```js
 .ingest into table T h'https://website/data.csv' with (ignoreFirstRecord=true)
+```
+Alternatively, define a new [`datatable`](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/datatableoperator?pivots=azuredataexplorer) inline
+```js
+let starships = datatable(Name:string,Class:string,Registry:string,Crew:int)
+[
+  "USS Enterprise", "Constitution","NCC-1701",203,
+  "USS Constitution","Constitution","NCC-1700",204,
+  "USS Defiant","Defiant","NX-74205",50,
+  "USS Voyager","Intrepid","NCC-74656",141,
+  "USS Enterprise","Galaxy","NCC-1701-D",6000,
+  "USS Reliant","Miranda","NCC-1864",35
+];
+starships | search  "enterprise";
 ```

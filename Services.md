@@ -17,5 +17,5 @@ Azure service                   | Resource provider namespace <sup>[?](https://d
 `Microsoft.Kusto`               | [Azure Data Explorer](Kusto)
 `Microsoft.Network`             | [Azure DNS](Azure-DNS) [Azure Load Balancer](Load-Balancer) [Network Watcher](Network-Watcher)
 `Microsoft.Resources`           | [Permissions for moving a resource](Resources#moving-between-resource-groups)
-`Microsoft.Storage`             | [Azure Backup](Azure-Backup) [Azure Data Box](Azure-Data-Box) [Azure File Service](Storage#azure-file-service)
+`Microsoft.Storage`             | [Azure Backup](Azure-Backup) [Azure Data Box](Azure-Data-Box) [Azure File Service](Azure-File-Service)
 `Microsoft.Web`                 | [App Service](App-Service)

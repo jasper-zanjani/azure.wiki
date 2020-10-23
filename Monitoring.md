@@ -6,29 +6,18 @@
   - [Alerts](#alerts)
     - [Actions](#actions)
   - [Create an alert rule](#create-an-alert-rule)
-      - [Portal](#portal)
   - [Query against logs](#query-against-logs)
   - [Log Analytics workspace](#log-analytics-workspace-1)
     - [Create](#create)
-      - [1.2e.03:](#12e03)
-      - [1.2e.04:](#12e04)
     - [1.2f Monitor for unused resources](#12f-monitor-for-unused-resources)
 - [Tasks](#tasks)
   - [Diagnostics log collection with a storage account](#diagnostics-log-collection-with-a-storage-account)
-      - [Portal](#portal-1)
-      - [PowerShell](#powershell)
-      - [Azure CLI](#azure-cli)
   - [Diagnostics log streaming to an Event Hub](#diagnostics-log-streaming-to-an-event-hub)
-      - [PowerShell](#powershell-1)
-      - [Azure CLI](#azure-cli-1)
   - [Diagnostics log collection in a Log Analytics workspace](#diagnostics-log-collection-in-a-log-analytics-workspace)
-      - [PowerShell](#powershell-2)
-      - [Azure CLI](#azure-cli-2)
   - [Enable Cloudyn](#enable-cloudyn)
 
-AZ-103 | AZ-104 | Tasks
-:--- | :--- | :---
-[<code>1.2</code>](AZ-103#12-analyze-resource-utilization-and-consumption "Analyze resource utilization and consumption") | - | -
+- AZ-103: [<code>1.2</code>](AZ-103#12-analyze-resource-utilization-and-consumption "Analyze resource utilization and consumption")
+- AZ-104: [<code>5.1</code>](AZ-104#51-monitor-resources-by-using-azure-monitor "Monitor resources by using Azure Monitor")
 
 # Notes
 A robust monitoring strategy implementing proactive notifications helps to increase uptime and optimize performance. Azure offers **Azure Monitor** and **Azure Advisor**.

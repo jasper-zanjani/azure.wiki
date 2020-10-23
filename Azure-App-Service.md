@@ -1,3 +1,19 @@
+# Notes
+Each App Service resource is associated with one of the following **service plans**, which define the amount of resources available.
+- **Free/Shared**: uses a shared infrastructure with minimal storage. No options for deploying different staged versions, routing of traffic, or backups
+- **Basic**: Dedicated compute for app, including avaiilability of SSL and manual scaling of app instance number.
+- **Standard**: Daily backups, automatic scaling of app instances, deployment slots, and user routing with Traffic Manager
+- **Premium**: more frequent backups, increased storage, and greater number of deployment slots and instance scaling options.
+
+App Service services:
+- Web Apps: Azure's **PaaS** product. 
+- Mobile Apps
+- API Apps
+- Function Apps
+- (previously) Logic Apps
+
+An **App Services Plan** serves as a container for other App Service compute resources, and works as a server farm. It defines the Azure region, number and size of VMs (workers), and pricing tier.
+
 # Tasks
 ### List available runtimes
 
@@ -5,11 +21,12 @@
 az webapp list-runtimes --linux
 ```
 ### Create new Azure App Service plan
-:point_right: [`New-AzAppServicePlan`](https://docs.microsoft.com/en-us/powershell/module/az.websites/new-azappserviceplan?view=azps-4.8.0)
+Sources
+- [`New-AzAppServicePlan`](https://docs.microsoft.com/en-us/powershell/module/az.websites/new-azappserviceplan?view=azps-4.8.0)
+- [`az appservice plan create`](https://docs.microsoft.com/en-us/cli/azure/appservice/plan?view=azure-cli-latest#az_appservice_plan_create)
 ```powershell
-New-AzAppServicePlan -ResourceGroupName "Default-Web-WestUS" -Name "ContosoASP" -Location "West US" -Tier "Basic" -NumberofWorkers 2 -WorkerSize "Small"
+New-AzAppServicePlan -Name $n -ResourceGroupName $g -Location $l -Tier "Basic" -NumberofWorkers 2 -WorkerSize "Small"
 ```
-:point_right: [`az appservice plan create`](https://docs.microsoft.com/en-us/cli/azure/appservice/plan?view=azure-cli-latest#az_appservice_plan_create)
 ```sh
 az appservice plan create -g $g -n $p --is-linux
 ```
@@ -21,7 +38,8 @@ New-AzWebApp -Name $n -Location $l -ResourceGroupName $g -AppServicePlan $p
 az webapp create -n $n -g $g --plan $p
 ```
 ### Deploy image from [ACR](Azure-Container-Registry)
-:point_right: [Tutorial: build and run a custom image in Azure App Service](https://docs.microsoft.com/en-us/azure/app-service/tutorial-custom-container?pivots=container-linux)
+Sources
+- [Tutorial: build and run a custom image in Azure App Service](https://docs.microsoft.com/en-us/azure/app-service/tutorial-custom-container?pivots=container-linux)
 ```sh
 az webapp create --name $n --resource-group $g --plan $p --deployment-container-image-name $registry.azurecr.io/$image:latest
 az webapp config appsettings set -n $n -g $g --settings "WEBSITES_PORT=8000"
@@ -32,12 +50,70 @@ $s = az account show --query id --output tsv
 
 # Grant web app permission to access the container registry
 az role assignment create --assignee $p --scope /subscriptions/$s/resourceGroups/$g/provides/Microsoft.ContainerRegistry/registries/$registry
-```
-Deploy image (note that `$registry` is specified twice in this command)
-```sh
+
+# Deploy image (note that `$registry` is specified twice in this command)
 az webapp config container set -n $n -g $g --docker-custom-image-name $registry.azurecr.io/$image:latest --docker-registry-server-url https://$registry.azurecr.io
-```
-Restart web app after making changes
-```sh
+
+# Restart web app after making changes
 az webapp restart -n $n -g $g
+```
+### Deploy from GitHub
+Sources
+- [Create an App Service app with deployment from GitHub using Azure CLI](https://docs.microsoft.com/en-us/azure/app-service/scripts/cli-deploy-github?toc=/cli/azure/toc.json)
+- [Create a web app with continuous deployment from GitHub](https://docs.microsoft.com/en-us/azure/app-service/scripts/powershell-continuous-deployment-github?toc=/powershell/module/toc.json)
+```sh
+#!/bin/bash
+
+# Replace the following URL with a public GitHub repo URL
+gitrepo=https://github.com/Azure-Samples/php-docs-hello-world
+webappname=mywebapp$RANDOM
+
+# Create a resource group.
+az group create --location westeurope --name myResourceGroup
+
+# Create an App Service plan in `FREE` tier.
+az appservice plan create --name $webappname --resource-group myResourceGroup --sku FREE
+
+# Create a web app.
+az webapp create --name $webappname --resource-group myResourceGroup --plan $webappname
+
+# Deploy code from a public GitHub repository. 
+az webapp deployment source config --name $webappname --resource-group myResourceGroup \
+--repo-url $gitrepo --branch master --manual-integration
+
+# Copy the result of the following command into a browser to see the web app.
+echo http://$webappname.azurewebsites.net
+```
+```powershell
+$gitrepo="<replace-with-URL-of-your-own-GitHub-repo>"
+$gittoken="<replace-with-a-GitHub-access-token>"
+$webappname="mywebapp$(Get-Random)"
+$location="West Europe"
+
+# Create a resource group.
+New-AzResourceGroup -Name myResourceGroup -Location $location
+
+# Create an App Service plan in Free tier.
+New-AzAppServicePlan -Name $webappname -Location $location `
+-ResourceGroupName myResourceGroup -Tier Free
+
+# Create a web app.
+New-AzWebApp -Name $webappname -Location $location -AppServicePlan $webappname `
+-ResourceGroupName myResourceGroup
+
+# SET GitHub
+$PropertiesObject = @{
+    token = $gittoken;
+}
+Set-AzResource -PropertyObject $PropertiesObject `
+-ResourceId /providers/Microsoft.Web/sourcecontrols/GitHub -ApiVersion 2015-08-01 -Force
+
+# Configure GitHub deployment from your GitHub repo and deploy once.
+$PropertiesObject = @{
+    repoUrl = "$gitrepo";
+    branch = "master";
+}
+Set-AzResource -PropertyObject $PropertiesObject -ResourceGroupName myResourceGroup `
+-ResourceType Microsoft.Web/sites/sourcecontrols -ResourceName $webappname/web `
+-ApiVersion 2015-08-01 -Force
 ```

@@ -2,7 +2,6 @@
   - [Access](#access)
     - [Shared key access](#shared-key-access)
     - [SAS token](#sas-token)
-  - [Azure File Service](#azure-file-service)
 - [Tasks](#tasks)
     - [Create storage account](#create-storage-account)
     - [Change access tier of storage account](#change-access-tier-of-storage-account)
@@ -10,9 +9,6 @@
     - [Block Internet access](#block-internet-access)
     - [Retrieve storage account key](#retrieve-storage-account-key)
     - [Renew storage account keys](#renew-storage-account-keys)
-    - [Create Azure File Share](#create-azure-file-share)
-    - [Mount Azure File Share locally (Windows)](#mount-azure-file-share-locally-windows)
-    - [Mount Azure File Share locally (Linux)](#mount-azure-file-share-locally-linux)
     - [Create Azure Key Vault](#create-azure-key-vault)
     - [Create key in Azure Key Vault](#create-key-in-azure-key-vault)
     - [Create Azure sync group](#create-azure-sync-group)
@@ -34,7 +30,7 @@ There are four **services** provided within each storage account:
 1. **Blobs** provides a highly scalable service for storing arbitrary data objects, such as text or binary data. There can be multiple **containers** within a storage account, and a container can have its own folder structure. There are three types of blob: **page**, **block**, and **append** blobs.
 2. **Tables** provides a NoSQL-style store for storing structured data. Tables in Azure storage do not require a fixed schema, thus different entries in the same table can have different fields
 3. **Queues** provides reliable message queueing between application components
-4. **Files** provides managed file shares that can be used by VMs or on-premises servers
+4. [**Files**](Azure-File-Service) provides managed file shares that can be used by VMs or on-premises servers
 
 Options that must be selected when creating a storage account:
 - **Performance tier**
@@ -62,7 +58,7 @@ Access can also be switched between [**Shared Key**-based authentication (relyin
 
 Access can be restricted to specific [VNets](VNet) by creating a [**Virtual Network Service Endpoint**](#block-internet-access), however this still uses the public IP address.
 
-**Private Link** allows similar functionality using private IPs. :point_right: [What is Azure Private Link?](https://docs.microsoft.com/en-us/azure/private-link/private-link-overview)
+**Private Link** allows similar functionality using private IPs. <sup> [MS Docs](https://docs.microsoft.com/en-us/azure/private-link/private-link-overview "What is Azure Private Link?")
 
 ### Shared key access
 Storage account keys were implemented early in the history of Azure and grant full access to the entire storage account. However, it is considered an anti-pattern to distribute this key; a [SAS token](#sas-token) should be [generated](#create-sas-token) for every stored item to be distributed. 
@@ -71,19 +67,6 @@ Because storage account keys provide write access, a storage account with a [`Re
 
 ### SAS token
 SAS tokens are generated from a storage account key; if the key is invalidated then so are all SAS tokens generated from it. The user delegation SAS token itself is meant to be **appended** to the end of the blob's URI.<sup>[CloudSkills](https://portal.cloudskills.io/products/azure-administrator-az-104-exam-prep-course/categories/2692678/posts/8980118 "Manage storage accounts"): 40:00</sup>
-
-## Azure File Service
-- AZ-103: [<code>2.3</code>](AZ-103#23-configure-azure-files "Configure Azure files")
-- AZ-104: [<code>2.3</code>](AZ-104#23-configure-azure-files-and-azure-blob-storage "Configure Azure files and Azure blob storage")
-
-**Azure File Service** allows you to create one or more file shares in the cloud (up to 5 TB per share), similar to a regular Windows File Server. It supports the SMB protocol, so you can connect directly to a file share from outside of Azure, if traffic to port 445 is allowed through the LAN and ISP. It can also be mapped within Windows.
-
-**Azure File Sync** extends Azure File Service to allow on-premises file services to be extended to Azure while maintaining performance and compatibility.
-
-Use cases:
-- Replace on-premises file servers
-- Easily replicate data on-premises to make it available during lift-and-shift migrations
-- Simply cloud development and management
 
 Storage accounts are managed through **Azure Resource Manager** and management operations are authenticated and authorized using **Azure Active Directory**. Every storage account service exposes its own Internet-facing endpoint, which must be secured in one of several ways.
 
@@ -137,52 +120,6 @@ New-AzStorageAccountKey
 ```
 ```sh
 az storage account keys renew
-```
-### Create Azure File Share
-1. Open a standard Azure storage account (not premium)
-2. **Files**
-3. **+ File Share** button
-
-AZ-103: p. 149
-```powershell
-$storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageAccount 
-$context = New-AzStorageContext -StorageAccountName $storageAccount -StorageAccountKey $storageKey.Value[0]
-
-New-AzStorageShare -Name $shareName -Context $context
-```
-```sh
-constring=$(az storage account show-connection-string -n $storageAccountName)
-
-az storage share create --name $shareName --quota 2048 --connection-string $constring
-```
-### Mount Azure File Share locally (Windows)
-Connect to and mount an Azure File Share (Windows File Explorer)
-1. Right-click on **This PC**
-2. Click **Map Network Drive** option
-3. Specify drive letter to be used 
-4. Specify folder: `\\<storageAccount>.files.core.windows.net\<shareName>`
-5. Click **Finish**
-6. In the dialog box that opens login with the username: `AZURE\<storageName>`
-7. Password should be access key for the storage account
-
-```cmd
-net use x \\erstandard01.file.core.windows.net\logs /u:AZURE\erstandard01 <accessKey>
-```
-Automatically reconnect after reboot in Windows
-```
-cmdkey /add:storageAccountName.file.core.windows.net /user:AZURE\storageAccountName /pass:storageAccountKey
-```
-
-```powershell
-$storageKey = (Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageNAme).Value[0]
-$acctKey = ConvertTo-SecureString -String $storageKey -AsPlainText -Force
-$credential = New-Object System.Management.Automation.PSCredential -ArgumentList "Azure\$storageName", $acctKey
-New-PSDrive -Name "Z" -PSProvider FileSystem -Root "\\$storageName.file.core.windows.net\$shareName" -Credential $credential
-```
-### Mount Azure File Share locally (Linux)
-Mounting to `/logs`
-```sh
-sudo mount -t cifs //$storageAccount.file.core.windows.net/logs /logs -o "vers=3.0,username=$storageAccount,password=$storageAccountKey,dir_mode=0777,file_mode=0777,sec=ntlmssp"
 ```
 ### Create Azure Key Vault
 
