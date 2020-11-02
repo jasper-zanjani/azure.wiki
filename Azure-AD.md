@@ -4,6 +4,7 @@
 - [Tasks](#tasks)
     - [Bulk adding members](#bulk-adding-members)
     - [Add guest user](#add-guest-user)
+    - [Enable MFA](#enable-mfa)
 
 - AZ-103: [<code>5.1</code>](AZ-103#51-manage-azure-ad "Manage Azure AD") [<code>5.2</code>](AZ-103#52-manage-azure-ad-objects "Manage Azure AD objects")
 - AZ-104: [<code>1.1</code>](AZ-104#11-manage-azure-ad-objects "Manage Azure AD objects")
@@ -35,3 +36,14 @@ The only information really needed is an email.
 
 ![](img/az-ad.jpg)
 ![](img/az-ad-guest.jpg)
+
+### Enable MFA
+Sources:
+- [Tutorial: Secure user sign-in events with Azure Multi-Factor Authentication](https://docs.microsoft.com/en-in/azure/active-directory/authentication/tutorial-enable-azure-mfa)
+
+
+![](img/az-ad.jpg)
+
+![](img/az-ad-security.jpg)
+
+![](img/az-ad-security-conditional-access.jpg)

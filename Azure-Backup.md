@@ -5,7 +5,7 @@
     - [Azure Linux VM Agent](#azure-linux-vm-agent)
   - [Containers](#containers)
 - [Tasks](#tasks)
-    - [Recovery Services Vault](#recovery-services-vault)
+    - [Create Recovery Services Vault](#create-recovery-services-vault)
     - [Enable MFA](#enable-mfa)
     - [Recover files](#recover-files)
     - [Configure Backup reports](#configure-backup-reports)
@@ -54,8 +54,9 @@ The **Microsoft Azure Linux Agent (waagent)** manage VM interaction with the Azu
 There appear to be resources that house items to be protected that can be [enumerated](#list-containers). Commands like
 
 # Tasks
-### Recovery Services Vault
-Create
+### Create Recovery Services Vault
+![](img/az-rsv-create.jpg)
+
 ```powershell
 New-AzRecoveryServicesVault -Name $n -ResourceGroupName $g -Location $l
 ```
@@ -63,6 +64,13 @@ New-AzRecoveryServicesVault -Name $n -ResourceGroupName $g -Location $l
 az backup vault create --name $n --resource-group $g --Location $l
 ```
 ### Enable MFA
+This requires [MFA](Azure-AD#enable-mfa) to be enabled.
+
+![](img/az-rsv-prop.jpg)
+
+![](img/az-rsv-prop-security.jpg)
+
+
 Enable multi-factor authentication for the Recovery services vault by going to the vault in the Portal, then **Properties** > **Security settings: Update** > Choose **Yes** in the dropdown. An option to generate a security PIN will appear in this same blade.
 ### Recover files
 :point_right: [Restore files from VM](https://docs.microsoft.com/en-us/azure/backup/backup-azure-restore-files-from-vm)
