@@ -84,7 +84,7 @@ Azure Load Balancers come in 2 pricing tiers:
   2. **Standard** which is charged based on the number of rules and the data that is processed.
 
 ## Monitoring
-Both boot and guest OS diagnostics can be enabled [on](#enable-on-deployment) or [after](#enable-after-deployment) VM creation.
+Both boot and **guest OS** diagnostics can be enabled [on](#enable-on-deployment) or [after](#enable-after-deployment) VM creation.
 
 ## Automation
 Azure VMs have built-in extensions that enable configuration management. 2 most common extensions for configuration management:

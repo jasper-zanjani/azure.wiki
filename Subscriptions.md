@@ -1,5 +1,7 @@
 - [Notes](#notes)
   - [Cost center quotas](#cost-center-quotas)
+  - [Cloudyn](#cloudyn)
+  - [Enterprise agreements](#enterprise-agreements)
 - [Tasks](#tasks)
     - [Display subscription ID](#display-subscription-id)
   - [Create a budget](#create-a-budget)
@@ -25,6 +27,17 @@ These are facilitated through the use of tags, which allow categorization of res
 Budgets can be viewed and administered in the **Cost Management + Billing** blade. Users must be at least [**Reader**](RBAC#roles) to a subscription to view, and Contributor to create and manage, budgets. Specialized roles that grant access to Cost Management include
 - **Cost Management contributor**
 - **Cost Management reader**
+
+## Cloudyn
+Although the **Cloudyn** service, which had been purchased by Microsoft, was being offered as a standalone service, it has now been deprecated because its functionality has been incorporated natively into other sections of the **Cost Management + Billing** blade.
+
+## Enterprise agreements
+Customers on an **Enterprise Agreement** can add up-front commitments to Azure then be billed annually. If the committed spend is exceeded, the overage is billed at the same EA rate. EA customers can create spending quotas and set notification thresholds through the EA Portal.
+
+3 portals used to manage Azure subscriptions
+  1. EA Portal (ea.azure.com) available only to customers with an Enterprise Agreement
+  2. Account Portal
+  3. Azure Portal, includes Azure Cost Management
 
 
 # Tasks

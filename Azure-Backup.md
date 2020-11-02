@@ -8,7 +8,7 @@
     - [Recovery Services Vault](#recovery-services-vault)
     - [Enable MFA](#enable-mfa)
     - [Recover files](#recover-files)
-  - [Configure Backup reports](#configure-backup-reports)
+    - [Configure Backup reports](#configure-backup-reports)
     - [Define new backup protection policy](#define-new-backup-protection-policy)
     - [Enable VM backup](#enable-vm-backup)
     - [Initiate backup](#initiate-backup)
@@ -74,7 +74,7 @@ Enable multi-factor authentication for the Recovery services vault by going to t
 ![](img/file-recovery-blade.png)
 
 Download the executable (for Windows VMs) or PowerShell script (for Linux VMs). A Python script is generated when downloading to a Linux machine.
-## Configure Backup reports
+### Configure Backup reports
 Sources
 - [Configure Azure Backup reports](https://docs.microsoft.com/en-us/azure/backup/configure-reports)
 

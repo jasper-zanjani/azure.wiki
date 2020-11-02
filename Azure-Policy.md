@@ -1,5 +1,6 @@
-- :point_right: [What is Azure Policy?](https://docs.microsoft.com/en-us/azure/governance/policy/overview)
-- :point_right: [Azure Policy Samples](https://github.com/Azure/azure-policy)
+Sources
+- [What is Azure Policy?](https://docs.microsoft.com/en-us/azure/governance/policy/overview)
+- [Azure Policy Samples](https://github.com/Azure/azure-policy)
 
 **Azure Policy** is a service that can create, assign, and manage policies to enforce governance. Policy definitions, authored in JSON, implement policy by describing desired behavior for Azure resources when they are created or updated. <sup>AZ-103: p. 72</sup>
 
@@ -9,8 +10,24 @@ To implement policy, a **policy definition** is created first, then a **policy a
 
 Policies can be applied at the **management group**, **subscription**, or **resource group** scope, with all child resources and resource groups being affected.
 
+## Effects
+Sources:
+- [Understand Azure Policy effects](https://docs.microsoft.com/en-us/azure/governance/policy/concepts/effects)
+
+Every policy definition has a single **effect**, which includes:
+- **Audit**: create a warning event in the log
+- **Modify**: used to add, update, or remove properties or tags on a resource during creation or update.
+- Append
+- AuditIfNotExists
+- Deny
+- DeployIfNotExists
+- Disabled
+
+The order of evaluation of effects is: Disabled, Append, Deny, Audit ("DADA")
+
 ## Schema
-AZ-103: p.17
+Sources:
+- AZ-103: p.17
 ```json
 { "mode": "all",
   "policyRule": {

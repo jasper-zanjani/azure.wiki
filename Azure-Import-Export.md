@@ -1,7 +1,10 @@
 - [Notes](#notes)
+  - [BlobList](#bloblist)
+    - [WAImportExport.exe](#waimportexportexe)
 - [Tasks](#tasks)
     - [Export data](#export-data)
     - [Import data](#import-data)
+    - [Check disks required for selected blobs](#check-disks-required-for-selected-blobs)
 
 # Notes
 **Import/Export service** allows the physical shipment of disks to Azure for import.
@@ -12,6 +15,56 @@
 4. Install **Azure Import/Export tool** on the disks. This requires a Windows computer with .NET Framework and BitLocker. There are two versions: 
    - Version 1 is recommended for **blob storage**
    - Version 2 is recommended for **Files storage**.
+
+## BlobList
+Various flags in `WAImportExport.exe` allow an XML-format "blob list" file to be used to specify files, or as output.
+
+Export all blobs in the storage account
+```xml
+<?xml version="1.0" encoding="utf-8"?>  
+<BlobList>
+<BlobPath>/</BlobPath>
+</BlobList>
+```
+Export all blobs in the root container
+```xml
+<?xml version="1.0" encoding="utf-8"?>  
+<BlobList>  
+<BlobPath>/$root</BlobPath>
+</BlobList>
+```
+Export blob "logo.bmp" in the root container
+```xml
+<?xml version="1.0" encoding="utf-8"?>  
+<BlobList>  
+<BlobPath>$root/logo.bmp</BlobPath>
+</BlobList>
+```
+Export all blobs in any container that begins with "book"
+```xml
+<?xml version="1.0" encoding="utf-8"?>  
+<BlobList>  
+<BlobPath>/book</BlobPath>
+</BlobList>
+```
+Export all blobs in container "music"
+```xml
+<?xml version="1.0" encoding="utf-8"?>  
+<BlobList>  
+<BlobPath>/music/</BlobPath>
+</BlobList>
+```
+Export all blobs in container "music" that begin with prefix "love"
+```xml
+<?xml version="1.0" encoding="utf-8"?>  
+<BlobList>  
+<BlobPath>/music/love</BlobPath>
+</BlobList>
+```
+
+### WAImportExport.exe
+Options |
+- `/r:<RepairFile>` is required
 
 # Tasks
 ### Export data
@@ -47,3 +100,8 @@ Create an import job (Portal)
 9. Select **Summary** tab
 10. Click OK
 11. Physically ship disks to Microsoft
+
+### Check disks required for selected blobs
+```cmd
+WAImportExport.exe PreviewExport /sn:<Storage account name> /sk:<Storage account key> /ExportBlobListFile:<Path to XML blob list file> /DriveSize:<Size of drives used>
+```

@@ -1,14 +1,27 @@
 - [Azure Data Explorer](#azure-data-explorer)
 - [Kusto Query Language](#kusto-query-language)
   - [Syntax](#syntax)
+    - [where](#where)
     - [project](#project)
     - [take](#take)
     - [count](#count)
+    - [case](#case)
   - [Examples](#examples)
     - [Movies](#movies)
 - [Tasks](#tasks)
     - [Create cluster](#create-cluster)
-    - [Start new table](#start-new-table)
+    - [Create table](#create-table)
+    - [Ingest data](#ingest-data)
+    - [Search](#search)
+    - [Dates](#dates)
+    - [Dynamically calculated columns](#dynamically-calculated-columns)
+    - [Export data](#export-data)
+
+Kusto is used in several services:
+- [Log Analytics](Monitoring#log-analytics)
+- [Application Insights](Monitoring#application-insights)
+- Sentinel
+- [Azure Data Explorer](#azure-data-explorer)
 
 # Azure Data Explorer
 **Azure Data Explorer (ADX)** has two architectural elements
@@ -27,6 +40,14 @@ ADX does not hold large tables in a single table, rather it automatically shards
 Kusto is a case-sensitive query language used with Azure Log Analytics and Azure Data Explorer. In Kusto documentation, "`T`" is a placeholder for a table.
 
 ## Syntax
+### where
+`<>` is equivalent to `!=`
+```
+SecurityEvent
+| where Level <> 8
+| where EventID==4672
+```
+
 ### project
 Select columns to include, rename, or drop
 ```kusto
@@ -43,6 +64,16 @@ T
 :point_right: [count](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/countoperator)
 
 Shorthand for `summarize count()`
+### case
+```
+StormEvents
+| extend label = case (
+  DamageProperty < 1000, "Storm",
+  DamageProperty > 1000 and DamageProperty < 10000, "Disaster",
+  "Catastrophe" )
+| summarize count() by label
+```
+
 ## Examples
 ### Movies
 id    | title               | director        | year | length_minutes
@@ -81,6 +112,26 @@ Event
 | summarize ErrorCount = count() by Computer
 | top 10 by ErrorCount desc
 ```
+Render a SQL query as KQL
+```sql
+EXPLAIN
+SELECT name FROM greeks;
+```
+Count instances of a value
+```
+movies | summarize movies_directed = count() by director
+```
+Create a new column dynamically from others
+```js
+movies | extend age = 2020 - year | project name, age;
+```
+Hide secrets from the queries log
+```
+print h"Hello world!";
+.show 
+```
+
+
 
 # Tasks
 Kusto clusters can be provisioned and Kusto databases created and manipulated using both PowerShell and Azure CLI.
@@ -92,26 +143,33 @@ az extension add -n kusto
 ```
 
 ### Create cluster
-:point_right: [`New-AzKustoCluster`](https://docs.microsoft.com/en-us/powershell/module/az.kusto/new-azkustocluster?view=azps-4.8.0)
+- [`New-AzKustoCluster`](https://docs.microsoft.com/en-us/powershell/module/az.kusto/new-azkustocluster?view=azps-4.8.0)
+- [`az kusto database`](https://docs.microsoft.com/en-us/cli/azure/kusto/database?view=azure-cli-latest)
+- [`az kusto cluster create`](https://docs.microsoft.com/en-us/cli/azure/kusto/cluster?view=azure-cli-latest#az_kusto_cluster_create)
 ```powershell
 New-AzKustoCluster -ResourceGroupName testrg -Name testnewkustocluster -Location 'East US' -SkuName Standard_D11_v2 -SkuTier Standard -EnableDoubleEncryption true
 ```
-:point_right: [`az kusto cluster create`](https://docs.microsoft.com/en-us/cli/azure/kusto/cluster?view=azure-cli-latest#az_kusto_cluster_create)
 ```sh
 az kusto cluster create --name --resource-group --sku
 ```
-:point_right: [`az kusto database`](https://docs.microsoft.com/en-us/cli/azure/kusto/database?view=azure-cli-latest)
 ```sh
 az kusto database create
 ```
-### Start new table
-Create table
+### Create table
+Connect to database
+```
+#connect cluster('jasper.eastus').database('test');
+```
+
+[Create table](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/management/create-table-command)
 ```
 .create table starships (Name:string, Registry:string, Class:string, Crew:int32)
 ```
-Import data
+
+
+### Ingest data
 ```js
-.ingest into table T h'https://website/data.csv' with (ignoreFirstRecord=true)
+.ingest into table T h'https://raw.githubusercontent.com/jasper-zanjani/dogfood/master/csv/greeks.csv' with (ignoreFirstRecord=true)
 ```
 Alternatively, define a new [`datatable`](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/datatableoperator?pivots=azuredataexplorer) inline
 ```js
@@ -124,5 +182,29 @@ let starships = datatable(Name:string,Class:string,Registry:string,Crew:int)
   "USS Enterprise","Galaxy","NCC-1701-D",6000,
   "USS Reliant","Miranda","NCC-1864",35
 ];
+```
+### Search
+```js
 starships | search  "enterprise";
+```
+```js
+search in (SecurityEvent) "Cryptographic"
+| take 10;
+```
+
+### Dates
+[Datetime](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/scalar-data-types/datetime) values support a menagerie of functions
+```
+print datetime(2015-01-01) # 2015-01-01 00:00:00.0000
+print format_datetime(datetime(2015-01-01), "yyyy") # 2015
+```
+### Dynamically calculated columns
+Concatenate values from other columns.
+```
+StormEvents
+| project EpisodeId, where_storm = strcat(EventType, " in ", State);
+```
+### Export data
+```
+.export async to sql ['dbo.StormEventTypeTable']
 ```

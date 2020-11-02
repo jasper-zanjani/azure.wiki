@@ -4,21 +4,12 @@
 - [Tasks](#tasks)
   - [Assignment](#assignment)
     - [Create](#create)
-      - [Portal](#portal)
-      - [PowerShell](#powershell)
-      - [Azure CLI](#azure-cli)
     - [Delete](#delete)
-      - [Portal](#portal-1)
-      - [PowerShell](#powershell-1)
-      - [Azure CLI](#azure-cli-1)
   - [Role definition](#role-definition)
     - [Read](#read)
-      - [PowerShell](#powershell-2)
-      - [Azure CLI](#azure-cli-2)
+    - [Create](#create-1)
   - [Configure cost center quotas and tagging](#configure-cost-center-quotas-and-tagging)
-      - [PowerShell](#powershell-3)
   - [Elevate permissions](#elevate-permissions)
-      - [Portal](#portal-2)
 
 - AZ-103: [<code>1.4</code>](AZ-103#14-manage-rbac "Manage RBAC")
 - AZ-104: [<code>1.2</code>](AZ-104#12-manage-rbac "Manage RBAC")
@@ -141,29 +132,34 @@ g=$(az ad group list --query "[?displayName=='Cloud Admins'].objectId" -o tsv)
 az role assignment delete --role "Virtual Machine Contributor" -–assignee-object-id $g --resource-group $rg
 ```
 ## Role definition
-### Read
+```json
 
+```
+
+### Read
 ```powershell
 Get-AzRoleDefinition -Name "Virtual Machine Contributor" | ConvertTo-Json
+```
+```sh
+az role definition list -n "Virtual Machine Contributor"
 ```
 List custom roles available for assignment
 ```powershell
 Get-AzRoleDefinition | Where-Object { $_.IsCustom -eq $true }
+```
+```sh
+az role definition list --custom-role-only -o table
 ```
 
 View all role assignments in a subscription
 ```sh
 az role assignment list --all
 ```
-Get a single role definition
-```sh
-az role definition list -n "Virtual Machine Contributor"
-```
-List custom roles available for assignment
-```sh
-az role definition list --custom-role-only -o table
-```
 
+### Create
+```powershell
+New-AzRoleDefinition -InputFile "C:\ARM_templates\customrole1.json"
+```
 ## Configure cost center quotas and tagging
 
 Grant a group RBAC rights

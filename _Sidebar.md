@@ -14,6 +14,7 @@
 - [ARM][ARM]
   - [Deployment](Task-Deploy-ARM)
   - [Configure IIS using Custom Script Extension](Task-Enable-IIS)
+- [Backup](Azure-Backup)
 - [DNS](Azure-DNS)
 - [Monitoring](Monitoring)
   - [Kusto](Kusto)

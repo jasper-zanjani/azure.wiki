@@ -18,14 +18,15 @@ AzCopy can also be used to copy files to File storage.
 ## Azure File Sync
 **Azure File Sync** extends Azure File Service to allow on-premises file services to be extended to Azure while maintaining performance and compatibility, communicating over TCP 443 over SSL, and **not** IPSec. 
 
-Azure File Sync works using an **Azure File Sync agent**, available as an [MSI package](https://www.microsoft.com/en-us/download/details.aspx?id=57159) for Windows Server 2012R2, 2016, and 2019, to register file servers as endpoints to an **Azure File Sync Group**. After installation, Azure credentials for a subscription must be provided. <sup>AZ-103: 153</sup>
-
-In order to create an Azure File Sync, first a **Storage Sync Service** resource must be created, which works like a container to hold one or more **sync groups**. Every sync group has only a single **cloud endpoint** but can have more than one **server endpoint**. Any server can only be registered a single Storage Sync Service, and servers synced to different Storage Sync Service resources cannot sync with each other.
-
 Use cases:
 - Replace on-premises file servers
 - Easily replicate data on-premises to make it available during lift-and-shift migrations
 - Simply cloud development and management
+
+Azure File Sync works using an **Azure File Sync agent**, available as an [MSI package](https://www.microsoft.com/en-us/download/details.aspx?id=57159) for Windows Server 2012R2, 2016, and 2019, to **register** file servers as endpoints to an **Azure File Sync Group**. After installation, Azure credentials for a subscription must be provided. <sup>AZ-103: 153</sup>
+
+In order to create an Azure File Sync, first a **Storage Sync Service** resource must be created, which works like a container to hold one or more **sync groups**. Every sync group has only a single **cloud endpoint** but can have more than one **server endpoint**. Any server can only be registered a single Storage Sync Service, and servers synced to different Storage Sync Service resources cannot sync with each other.
+
 
 **Cloud tiering** is an optional feature in which frequently accessed files are cached in the on-prem file servers, while less commonly accessed files are **tiered** to Azure Files. This is done by enabling Cloud Tiering, then selecting a **free space policy**, a percentage which indicates the amount of free space to maintain on the server endpoint's volume. When a user does access one of these tiered files, that file is downloaded to the on-prem cache and made available locally from that point on. This frees up local storage.
 - Cloud tiering **cannot** be used with server endpoints on the system volume

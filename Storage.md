@@ -1,12 +1,14 @@
 - [Notes](#notes)
-  - [Access](#access)
+  - [Endpoints](#endpoints)
+    - [Public access to blobs](#public-access-to-blobs)
+    - [DNS](#dns)
+  - [Storage account access](#storage-account-access)
     - [Shared key access](#shared-key-access)
     - [SAS token](#sas-token)
 - [Tasks](#tasks)
     - [Create storage account](#create-storage-account)
     - [Change access tier of storage account](#change-access-tier-of-storage-account)
     - [Change replication mode of storage account](#change-replication-mode-of-storage-account)
-    - [Block Internet access](#block-internet-access)
     - [Retrieve storage account key](#retrieve-storage-account-key)
     - [Renew storage account keys](#renew-storage-account-keys)
     - [Create Azure Key Vault](#create-azure-key-vault)
@@ -21,6 +23,10 @@
     - [Ensure App Services, backup vault, and event hub have access to a storage account](#ensure-app-services-backup-vault-and-event-hub-have-access-to-a-storage-account)
     - [Troubleshoot Azure File Sync](#troubleshoot-azure-file-sync)
     - [Monitoring using Log Analytics](#monitoring-using-log-analytics)
+    - [Storage account endpoints](#storage-account-endpoints)
+      - [Default network rule](#default-network-rule)
+      - [Virtual network service endpoint](#virtual-network-service-endpoint)
+      - [Bypass network rules to allow access for Azure services like Event Hub and Recovery Services Vault](#bypass-network-rules-to-allow-access-for-azure-services-like-event-hub-and-recovery-services-vault)
 
 # Notes
 - AZ-103: [<code>2.1</code>](AZ-103#21-create-and-configure-storage-accounts "Create and configure storage accounts") 
@@ -51,35 +57,36 @@ Options that must be selected when creating a storage account:
   - Archive blob storage access tier designed for long-term storage of infrequently-used data that can tolerate several hours of retrieval latency, remaining in the Archive tier for at least 180 days. It is stored offline and can take up to 15 hours for it to be "rehydrated" to the Cool or Hot tier before it can be accessed.
   - Premium providing high-performance access for frequently-used data on SSD, only available from the Block Blob storage account type.
 
-## Access
-Public access can be restricted at the container level on container creation.
+## Endpoints
+Storage accounts are managed through **Azure Resource Manager** and management operations are authenticated and authorized using **Azure Active Directory**. 
+
+Every storage account service exposes its own Internet-facing endpoint, which must be secured in one of several ways. A firewall can be implemented by using network rules to limit traffic to particular networks.
+The **storage firewall** controls IP addresses and VNets can access the storage account and applies to all storage account services.
+
+Access can be restricted to specific [VNets](VNet) by creating a [**Virtual Network Service Endpoint**](#virtual-network-service-endpoint), however this still uses the public IP address.
+**Private Link** allows similar functionality using private IPs. <sup> [MS Docs](https://docs.microsoft.com/en-us/azure/private-link/private-link-overview "What is Azure Private Link?")
+
+### Public access to blobs
+Public access to blobs can be restricted at the container level on container creation.
+By default, no public read access is enabled for anonymous users, but users with RBAC rights or with the storage account name and key can have access. This can be done through ARM APIs, the Portal, or Azure Storage Explorer. Container access levels:
+- No public read access: container and blobs can only be accessed by storage account owner  (default for new containers)
+- Public read-only access for blobs only (container data is not available, and anonymous clients cannot enumerate the blobs within the container)
+- Full public read-only access: all container and blob data can be read by anonymous requests:
 
 Access can also be switched between [**Shared Key**-based authentication (relying on storage account keys)](#shared-key-access) and [Azure AD authentication](Azure-AD), where a [RBAC](RBAC) role determines access to a Container. :point_right: [Authorize access to blobs and queues using Azure Active Directory](https://docs.microsoft.com/en-us/azure/storage/common/storage-auth-aad)
 
-Access can be restricted to specific [VNets](VNet) by creating a [**Virtual Network Service Endpoint**](#block-internet-access), however this still uses the public IP address.
-
-**Private Link** allows similar functionality using private IPs. <sup> [MS Docs](https://docs.microsoft.com/en-us/azure/private-link/private-link-overview "What is Azure Private Link?")
-
+### DNS
+Custom domains can be used by implementing **CNAME** DNS records, which are used in DNS to map alias domain names to the "canonical" name.
+## Storage account access
 ### Shared key access
+**Access keys** grant full access to all data in all services of a storage account and represent the simplest and most powerful control over access. Access keys are typically used by applications for access to Azure storage, either through a **Shared Access Signature (SAS)** token or directly accessing the storage itself with the name and key.
+
 Storage account keys were implemented early in the history of Azure and grant full access to the entire storage account. However, it is considered an anti-pattern to distribute this key; a [SAS token](#sas-token) should be [generated](#create-sas-token) for every stored item to be distributed. 
 
 Because storage account keys provide write access, a storage account with a [`ReadOnly` resource lock](Locks) will not enumerate its storage account keys, and users with Read permission only will not be able to retrieve the keys either.
 
 ### SAS token
 SAS tokens are generated from a storage account key; if the key is invalidated then so are all SAS tokens generated from it. The user delegation SAS token itself is meant to be **appended** to the end of the blob's URI.<sup>[CloudSkills](https://portal.cloudskills.io/products/azure-administrator-az-104-exam-prep-course/categories/2692678/posts/8980118 "Manage storage accounts"): 40:00</sup>
-
-Storage accounts are managed through **Azure Resource Manager** and management operations are authenticated and authorized using **Azure Active Directory**. Every storage account service exposes its own Internet-facing endpoint, which must be secured in one of several ways.
-
-The **storage firewall** controls IP addresses and VNets can access the storage account and applies to all storage account services.
-
-For blob storage only, an additional access control is available. By default, no public read access is enabled for anonymous users, but users with RBAC rights or with the storage account name and key can have access. This can be done through ARM APIs, the Portal, or Azure Storage Explorer. Container access levels:
-- No public read access: container and blobs can only be accessed by storage account owner  (default for new containers)
-- Public read-only access for blobs only (container data is not available, and anonymous clients cannot enumerate the blobs within the container)
-- Full public read-only access: all container and blob data can be read by anonymous requests:
-
-**Access keys** grant full access to all data in all services of a storage account and represent the simplest and most powerful control over access. Access keys are typically used by applications for access to Azure storage, either through a **Shared Access Signature (SAS)** token or directly accessing the storage itself with the name and key.
-
-Custom domains can be used by implementing **CNAME** DNS records, which are used in DNS to map alias domain names to the "canonical" name.
 
 # Tasks
 ### Create storage account
@@ -103,13 +110,6 @@ Set-AzStorageAccount -ResourceGroupName RG -Name $accountName -AccessTier Cool -
 ```powershell
 Set-AzStorageAccount -ResourceGroupName $resourceGroup -Name $accountName -SkuName $type
 ```
-### Block Internet access
-AZ-103 p. 112
-
-![](img/az-vnet-endpoint.jpg)
-
-1. Specify `Microsoft.Storage` in the service endpoint settings of the VNet subnet
-2. Configure which VNets can access a particular storage account
 ### Retrieve storage account key
 1. Open storage account
 2. Open **Access keys** blade
@@ -259,3 +259,88 @@ Access Activity Log data (Portal)
 1. Find **Management + Governance** in **All Services**
 2. Open **Activity Log**
 3. Click Logs icon at top of Activity Log view to select an existing Log Analytics (OMS) workspace or create a new one
+
+### Storage account endpoints
+#### Default network rule
+Sources
+- [Configure Azure Storage firewalls and virtual networks](https://docs.microsoft.com/en-us/azure/storage/common/storage-network-security)
+
+Display the status of the default NetworkRule for a storage account
+```powershell
+Get-AzStorageAccountNetworkRuleSet -ResourceGroupName $g -AccountName $n | Select-Object DefaultAction
+```
+```sh
+az storage account show -$g -n $n --query networkRuleSet.defaultAction
+```
+Set default rule
+```powershell
+Update-AzStorageAccountNetworkRuleSet -ResourceGroupName $g -Name $n -DefaultAction Deny
+Update-AzStorageAccountNetworkRuleSet -ResourceGroupName $g -Name $n -DefaultAction Allow
+```
+```sh
+az storage account update -g $g -n $n --default-action Deny
+az storage account update -g $g -n $n --default-action Allow
+```
+#### Virtual network service endpoint
+Sources
+- AZ-103 p. 112
+- [Configure Azure Storage firewalls and virtual networks](https://docs.microsoft.com/en-us/azure/storage/common/storage-network-security)
+
+![](img/az-vnet-endpoint.jpg)
+
+1. Specify `Microsoft.Storage` in the service endpoint settings of the VNet subnet
+2. Configure which VNets can access a particular storage account
+
+Display virtual network rules
+```powershell
+Get-AzStorageAccountNetworkRuleSet -ResourceGroupName $g -AccountName $n | Select-Object VirtualNetworkRules
+```
+```sh
+az storage account network-rule list -g $g -n $n --query virtualNetworkRules
+```
+Enable service endpoint for Azure Storage on an existing virtual network and subnet.
+```powershell
+Get-AzVirtualNetwork -ResourceGroupName $g -Name $n | 
+  Set-AzVirtualNetworkSubnetConfig -Name "mysubnet" -AddressPrefix "10.0.0.0/24" `
+    -ServiceEndpoint "Microsoft.Storage" | 
+  Set-AzVirtualNetwork
+```
+```sh
+az network vnet subnet update -g $g --vnet-name $n --name "mysubnet" --service-endpoints "Microsoft.Storage"
+```
+Add network rule for VNet and subnet
+```powershell
+$subnet = Get-AzVirtualNetwork -ResourceGroupName $ng -Name $nn | 
+  Get-AzVirtualNetworkSubnetConfig -Name "mysubnet"
+
+Add-AzStorageAccountNetworkRule -ResourceGroupName $sg -Name $sn -VirtualNetworkResourceId $subnet.Id
+```
+```sh
+subnetid=$(az network vnet subnet show -g $ng --vnet-name $nn -n "mysubnet" --query id --output tsv)
+az storage account network-rule add -g $sg -n $sn --subnet $subnetid
+```
+Remove network rule
+```powershell
+$subnet = Get-AzVirtualNetwork -ResourceGroupName $ng -Name $nn | 
+  Get-AzVirtualNetworkSubnetConfig -Name "mysubnet"
+
+Remove-AzStorageAccountNetworkRule -ResourceGroupName $sg -Name $sn -VirtualNetworkResourceId $subnet.Id
+```
+#### Bypass network rules to allow access for Azure services like Event Hub and Recovery Services Vault
+Sources
+- [Configure Azure Storage firewalls and virtual networks](https://docs.microsoft.com/en-us/azure/storage/common/storage-network-security)
+
+Display exceptions for the storage account network rules
+```powershell
+Get-AzStorageAccountNetworkRuleSet -ResourceGroupName $g -Name $n | Select-Object Bypass
+```
+```sh
+az storage account show -g $g -n $n --query networkRuleSet.bypass
+```
+Configure exceptions to storage account network rules
+```powershell
+Update-AzStorageAccountNetworkRuleSet -ResourceGroupName $g -Name $n -Bypass AzureServices,Metrics,Logging
+```
+```sh
+az storage account update -g $g -n $n --bypass Logging Metrics AzureServices
+```
