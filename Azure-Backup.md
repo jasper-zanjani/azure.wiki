@@ -67,18 +67,17 @@ az backup vault create --name $n --resource-group $g --Location $l
 This requires [MFA](Azure-AD#enable-mfa) to be enabled.
 
 ![](img/az-rsv-prop.jpg)
-
 ![](img/az-rsv-prop-security.jpg)
 
 
 Enable multi-factor authentication for the Recovery services vault by going to the vault in the Portal, then **Properties** > **Security settings: Update** > Choose **Yes** in the dropdown. An option to generate a security PIN will appear in this same blade.
+
 ### Recover files
-:point_right: [Restore files from VM](https://docs.microsoft.com/en-us/azure/backup/backup-azure-restore-files-from-vm)
+Sources:
+- [Restore files from VM](https://docs.microsoft.com/en-us/azure/backup/backup-azure-restore-files-from-vm)
 
 ![](img/az-vm-backup.png)
-
 ![](img/az-vm-backup-recovery.png)
-
 ![](img/file-recovery-blade.png)
 
 Download the executable (for Windows VMs) or PowerShell script (for Linux VMs). A Python script is generated when downloading to a Linux machine.
@@ -93,6 +92,7 @@ A Log Analytics workspace must exist.
 4. Connect to Azure Backup in PowerBI using a service content pack.
 
 ![](img/az-backup-report.png)
+
 ### Define new backup protection policy
 Sources:
 - [`New-AzRecoveryServicesBackupProtectionPolicy`](https://docs.microsoft.com/en-us/powershell/module/az.recoveryservices/new-azrecoveryservicesbackupprotectionpolicy?view=azps-4.8.0)

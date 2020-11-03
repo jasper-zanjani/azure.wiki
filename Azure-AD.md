@@ -2,9 +2,11 @@
   - [Password writeback](#password-writeback)
   - [B2B](#b2b)
 - [Tasks](#tasks)
-    - [Bulk adding members](#bulk-adding-members)
     - [Add guest user](#add-guest-user)
+    - [Add users in bulk](#add-users-in-bulk)
+    - [Licenses](#licenses)
     - [Enable MFA](#enable-mfa)
+    - [Add custom domain name](#add-custom-domain-name)
 
 - AZ-103: [<code>5.1</code>](AZ-103#51-manage-azure-ad "Manage Azure AD") [<code>5.2</code>](AZ-103#52-manage-azure-ad-objects "Manage Azure AD objects")
 - AZ-104: [<code>1.1</code>](AZ-104#11-manage-azure-ad-objects "Manage Azure AD objects")
@@ -21,7 +23,24 @@ In order to make sure AD users can change their password either locally or in th
 **Business-to-business (B2B)** collaboration allows you to invite **guest users** into your own ([What is guest user access in Azure Active Directory B2B?](https://docs.microsoft.com/en-us/azure/active-directory/external-identities/what-is-b2b))
 
 # Tasks
-### [Bulk adding members](https://docs.microsoft.com/en-us/azure/active-directory/enterprise-users/groups-bulk-import-members)
+### Add guest user
+Sources:
+- [Portal](https://docs.microsoft.com/en-us/azure/active-directory/external-identities/b2b-quickstart-add-guest-users-portal#add-a-new-guest-user-in-azure-ad)
+- [PowerShell](https://docs.microsoft.com/en-us/powershell/module/azuread/new-azureadmsinvitation?view=azureadps-2.0)
+
+The only information really needed is an email.
+
+![](img/az-ad.jpg)
+![](img/az-ad-guest.jpg)
+
+```powershell
+New-AzureADMSInvitation -InvitedUserEmailAddress someexternaluser@externaldomain.com -SendInvitationMessage $True -InviteRedirectUrl "http://myapps.onmicrosoft.com"
+```
+
+### Add users in bulk
+Sources:
+- [Bulk create users in Azure Active Directory](https://docs.microsoft.com/en-us/azure/active-directory/enterprise-users/users-bulk-add)
+- [Bulk add group members in Azure Active Directory](https://docs.microsoft.com/en-us/azure/active-directory/enterprise-users/groups-bulk-import-members)
 
 Import members by first navigating to the group to which they will be added, then importing from a CSV. A template is available.
 
@@ -31,19 +50,43 @@ Import members by first navigating to the group to which they will be added, the
 ![](img/az-ad-import-3.jpg)
 ![](img/az-ad-import-5.jpg)
 
-### Add guest user
-The only information really needed is an email.
+### Licenses
+Sources
+- [Assign or remove licenses in the Azure Active Directory Portal](https://docs.microsoft.com/en-us/azure/active-directory/fundamentals/license-users-groups)
+- [Configure Microsoft 365 user account properties with PowerShell](https://docs.microsoft.com/en-us/microsoft-365/enterprise/configure-user-account-properties-with-microsoft-365-powershell?view=o365-worldwide)
 
+Note: The user to be licensed must first have a **Usage location** set.
 ![](img/az-ad.jpg)
-![](img/az-ad-guest.jpg)
+![](img/az-ad-users.jpg)
+![](img/az-ad-users-usage-location-1.jpg)
+![](img/az-ad-users-usage-location-2.jpg)
+![](img/az-ad-users-usage-location-3.jpg)
+
+Use the ISO 3166-1 A2 two-letter country or region code to set this value in PowerShell
+```powershell
+Set-AzureADUser -UsageLocation 'US'
+```
+![](img/az-ad.jpg)
+![](img/az-ad-licenses.jpg)
+![](img/az-ad-licenses-all-products.jpg)
+![](img/az-ad-licenses-all-products-1.jpg)
+![](img/az-ad-licenses-all-products-2.jpg)
+![](img/az-ad-licenses-all-products-3.jpg)
 
 ### Enable MFA
 Sources:
 - [Tutorial: Secure user sign-in events with Azure Multi-Factor Authentication](https://docs.microsoft.com/en-in/azure/active-directory/authentication/tutorial-enable-azure-mfa)
 
+Create a **Conditional Access policy** to enforce MFA with specified users.
 
 ![](img/az-ad.jpg)
-
 ![](img/az-ad-security.jpg)
+![](img/az-ad-cap-0.jpg)
+![](img/az-ad-cap-1.jpg)
+![](img/az-ad-cap-2.jpg)
+![](img/az-ad-cap-3.jpg)
+![](img/az-ad-cap-4.jpg)
 
-![](img/az-ad-security-conditional-access.jpg)
+### Add custom domain name
+AZ-103: 410
+![](img/az-ad-domain-name.jpg)

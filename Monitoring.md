@@ -1,13 +1,15 @@
 - [Notes](#notes)
   - [Log Analytics](#log-analytics)
+    - [Operational Insights](#operational-insights)
   - [Application Insights](#application-insights)
   - [Alerts](#alerts)
     - [Actions](#actions)
   - [VMs](#vms)
 - [Tasks](#tasks)
+    - [Enable diagnostics on a VM](#enable-diagnostics-on-a-vm)
     - [Diagnostics log collection with a storage account](#diagnostics-log-collection-with-a-storage-account)
-  - [Diagnostics log streaming to an Event Hub](#diagnostics-log-streaming-to-an-event-hub)
-  - [Diagnostics log collection in a Log Analytics workspace](#diagnostics-log-collection-in-a-log-analytics-workspace)
+    - [Diagnostics log streaming to an Event Hub](#diagnostics-log-streaming-to-an-event-hub)
+    - [Diagnostics log collection in a Log Analytics workspace](#diagnostics-log-collection-in-a-log-analytics-workspace)
     - [Create an alert rule](#create-an-alert-rule)
     - [Create Log Analytics workspace](#create-log-analytics-workspace)
 
@@ -53,7 +55,7 @@ There are two monitoring data streams:
   - **Guest telemetry** can relay logs from VMs with the use of diagnostics agents
 
 ## Log Analytics
-A **Log Analytics workspace** is a form of abstracting the process of log collection and is used to collect and aggregate logs. It is a resource, and as such it must be associated with a location and a resource group. Any Azure resource can only report logs to a single workspace, but Azure Monitor allows multiple workspaces to be queried simultaneously. The logs can be queried through Log Analytics or Monitor. Because a workspace is a resource, RBAC can be applied to control access to it. 
+A **Log Analytics workspace** is a form of abstracting the process of log collection and is used to collect and aggregate logs. Like any other resource, it must be associated with a location and a resource group. Any Azure resource can only report logs to a single workspace, but Azure Monitor allows multiple workspaces to be queried simultaneously. The logs can be queried through Log Analytics or Monitor. Because a workspace is a resource, RBAC can be applied to control access to it. 
 
 Log Analytics is based on Azure Data Explorer and uses [Kusto](Kusto).
 
@@ -63,6 +65,9 @@ A workspace requires:
 - **Resource group**
 - **Location**
 - **Pricing tier selection**
+
+### Operational Insights
+Log Analytics was previously named **Operational Insights**, which was named [**System Center Advisor**](https://en.wikipedia.org/wiki/System_Center_Advisor) prior to 2014.
 
 ## Application Insights
 Application Insights is a platfrom separate from Log Analytics which is intended to monitor web applications.
@@ -114,6 +119,13 @@ Two primary views:
 - **Performance** is a successor to the old Metrics Explorer
 - **Map** (originally "Service Map")
 # Tasks
+### Enable diagnostics on a VM
+Sources:
+- [`az vm diagnostics set`](https://docs.microsoft.com/en-us/cli/azure/vm/diagnostics?view=azure-cli-latest#az_vm_diagnostics_set)
+
+```sh
+
+```
 ### Diagnostics log collection with a storage account
 Browse to the resource itself. Alternatively, open **Azure Monitor** and then the **Diagnostics Settings** blade. From there you can view all eligible resouce types and view status of log collection. 
 ```powershell
@@ -131,7 +143,7 @@ az monitor diagnostic-settings create --name $diagnosticName --storage-account $
       "days": <numberOfDays>,
       "enabled": true } } ] '
 ```
-## Diagnostics log streaming to an Event Hub
+### Diagnostics log streaming to an Event Hub
 ```powershell
 $rule = Get-AzServiceBusRule -ResourceGroup $resourceGroupName -Namespace $namespace -Topic $topic -Subscription $subscription -Name $ruleName
 Set-AzDiagnosticSetting -ResourceId $resource.ResourceId -ServiceBusRuleId $rule.Id -Enabled $true
@@ -143,13 +155,15 @@ az monitor diagnostic-settings create --name $diagnosticName --event-hub $eventH
     "category": <categoryName>,
     "enabled": true }]'
 ```
-## Diagnostics log collection in a Log Analytics workspace
+### Diagnostics log collection in a Log Analytics workspace
+The [PowerShell module](https://docs.microsoft.com/en-us/powershell/module/az.operationalinsights/get-azoperationalinsightsworkspace?view=azps-5.0.0) that allows interaction with Log Analytics still refers to the service's [old name](#operational-insights).
+
 ```powershell
-$workspace = Get-AzOperationalInsightsWorkspace -Name $workspaceName -ResourceGroupName $resourceGroupName
-Set-AzDiagnosticSetting -ResourceId $resource.ResourceId -WorkspaceId $workspace.ResourceId -Enabled $true
+$workspace = Get-AzOperationalInsightsWorkspace -Name $logAnalyticsName -ResourceGroupName $g
+Set-AzDiagnosticSetting -ResourceId $r.ResourceId -WorkspaceId $workspace.ResourceId -Enabled $true
 ```
 ```sh
-az monitor diagnostic-settings create --name $diagnosticName --workspace $logAnalyticsName --resource $resourceId --resouce-group $resourceGroup \
+az monitor diagnostic-settings create --name $diagnosticName --workspace $logAnalyticsName --resource $rid --resouce-group $g \
   --logs '[{
     "category": <categoryName>,
     "enabled": true }]'
