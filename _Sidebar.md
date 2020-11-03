@@ -20,6 +20,7 @@
   - [Kusto](Kusto)
   - [Alerts](Alerts)
 - Networking
+  - [Load balancing](Load-Balancer)
   - [Network Security Groups](NSG)
   - [Network Watcher](Network-Watcher)
   - [VNets](VNet)

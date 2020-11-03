@@ -1,7 +1,7 @@
 - [Notes](#notes)
 - [Tasks](#tasks)
-  - [Create an Azure load balancer](#create-an-azure-load-balancer)
-  - [Add to backend address pool](#add-to-backend-address-pool)
+    - [Create an Azure load balancer](#create-an-azure-load-balancer)
+    - [Add to backend address pool](#add-to-backend-address-pool)
 
 # Notes
 **Azure Load Balancer** is used to distribute inbound traffic across a pool of backend servers running in a VNet, available in **Basic** and **Standard** SKUs. <sup>AZ-103: p. 358</sup>
@@ -17,7 +17,10 @@ Azure Load Balancers are composed of:
 - **Load Balancer Rule** connects frontend, backend, and health probe, similar to [**Azure Application Gateway**](Azure-Application-Gateway)
 
 # Tasks
-## Create an Azure load balancer
+### Create an Azure load balancer
+Creating a load balancer in PowerShell requires defining objects for frontend IP, backend address pool, health probe, and a load balancing rule, which are all passed into the `New-AzLoadBalancer` command as objects.
+
+By contrast, in Azure CLI, the load balancer can be defined first with `az network lb create` before adding a probe and rule, passing the name of the load balancer to `--lb-name`.
 
 ```powershell
 $rgName = "ExamRefRG"
@@ -38,7 +41,7 @@ az network lb probe create --resource-group ExamRefRG --name HealthProbe --lb-na
 
 az network lb rule create --name ExamRefRule --lb-name ExamRefLB --resource-group ExamRefRG --protocol Tcp --frontend-port 80 --backend-port 80 --frontend-ip-name ExamRefFrontEnd --backend-pool-name ExamRefBackEndPool --probe-name HealthProbe
 ```
-## Add to backend address pool
+### Add to backend address pool
 The process in PowerShell, counterintuitively, is actually to modify the VM's NIC to add a reference to the backend pool. <sup>AZ-103: p. 365</sup>
 
 Get the NIC based on VM ID

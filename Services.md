@@ -7,7 +7,7 @@ Azure service                   | Resource provider namespace <sup>[?](https://d
 `Microsoft.Automation`          | [Automation][Automation]
 `Microsoft.Cdn`                 | [Azure CDN](Azure-CDN)
 `Microsoft.ContainerInstance`   | Container Instances
-`Microsoft.ContainerService`    | Azure Kubernetes Service
+`Microsoft.ContainerService`    | [Azure Kubernetes Service](Azure-Kubernetes-Service)
 `Microsoft.Databricks`          | Azure Databricks
 `Microsoft.DevOps`              | [Azure DevOps](Azure-Devops)
 `Microsoft.Devices`             | Azure IoT Hub

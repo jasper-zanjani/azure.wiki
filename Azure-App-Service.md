@@ -14,6 +14,11 @@ App Service services:
 
 An **App Services Plan** serves as a container for other App Service compute resources, and works as a server farm. It defines the Azure region, number and size of VMs (workers), and pricing tier.
 
+## WebJobs
+WebJobs is a feature of Azure App Service that enables you to run a program or script in the same instance as a web app, API app, or mobile app, at no additional cost and supported **only on Windows App Services**. There are two types:
+- **Continuous** webjobs defaults to running on all instances of the linked web app (although it can be configured to run on only one)
+- **Triggered** webjobs run only when triggered or on a schedule and on only a single instance of the linked web app selected by Azure.
+
 # Tasks
 ### List available runtimes
 

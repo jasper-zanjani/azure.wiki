@@ -1,5 +1,5 @@
 - [Notes](#notes)
-  - [Password writeback](#password-writeback)
+  - [Password](#password)
   - [B2B](#b2b)
 - [Tasks](#tasks)
     - [Add guest user](#add-guest-user)
@@ -15,9 +15,10 @@
 Azure AD has its own set of roles which apply to Azure AD resources and which are distinct from those of Azure [RBAC](#rbac).
 - **Global Administrator** can manage access to administrative features in AAD and can grant administrator roles to other users. An AAD Global Administrator **can also temporarily elevate their own access to the Azure RBAC role of User Access Administrator manage all Azure subscriptions and management groups**. Whoever signs up for the directory is automatically assigned this role.
 
-## Password writeback
-In order to make sure AD users can change their password either locally or in the cloud, Azure AD has to be upgraded to **Premium**.
-**Enterprise State Roaming** allows users to securely synchronize user settings and application settings to Azure.
+## Password
+In order to make sure AD users can change their password either locally or in the cloud, Azure AD has to be upgraded to **Premium**. **Enterprise State Roaming** allows users to securely synchronize user settings and application settings to Azure.
+
+**Self-Service Password Reset (SSPR)** is supported for all users. SSPR registration can be configured by group or for all domain users, but **not** individual users.
 
 ## B2B
 **Business-to-business (B2B)** collaboration allows you to invite **guest users** into your own ([What is guest user access in Azure Active Directory B2B?](https://docs.microsoft.com/en-us/azure/active-directory/external-identities/what-is-b2b))

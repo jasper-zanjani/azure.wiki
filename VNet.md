@@ -1,19 +1,10 @@
 - [Notes](#notes)
   - [Subnets](#subnets)
 - [Tasks](#tasks)
-  - [Subnet](#subnet)
-      - [PowerShell](#powershell)
-      - [Azure CLI](#azure-cli)
-  - [Peering](#peering)
-    - [Create](#create)
-      - [PowerShell](#powershell-1)
-      - [Azure CLI](#azure-cli-1)
-    - [Check](#check)
-      - [PowerShell](#powershell-2)
-      - [Azure CLI](#azure-cli-2)
-  - [Configure user-defined routes](#configure-user-defined-routes)
-      - [PowerShell](#powershell-3)
-      - [Azure CLI](#azure-cli-3)
+    - [Subnet](#subnet)
+    - [Create peering](#create-peering)
+    - [Check peering](#check-peering)
+    - [Configure user-defined routes](#configure-user-defined-routes)
 
 - AZ-103 [<code>4.1</code>](AZ-104#41-implement-and-manage-virtual-networking "Implement and manage virtual networking")
 - AZ-104 [<code>4.1</code>](AZ-103#41-implement-and-manage-virtual-networking "Implement and manage virtual networking")
@@ -34,7 +25,7 @@ Azure will reserve **5** IP addresses from each subnet IP range. First and last 
 - Peerings **cannot** be [moved](Resources#move) to another resource group or subscription, so they must be disabled before moving peered VNets.
 
 # Tasks
-## Subnet
+### Subnet
 
 ```powershell
 # Create a subnet first, to pass to the VNet upon creation
@@ -42,9 +33,7 @@ $subnet = New-AzVirtualNetworkSubnetConfig -Name "subnet1" -AddressPrefix "10.0.
 $vnet = New-AzVirtualNetwork -Name "vnet" -ResourceGroupName "RG" -Location "East US" -AddressPrefix "10.0.0.0/16" -Subnet $subnet
 ```
 
-## Peering
-### Create
-
+### Create peering
 ```powershell
 $vnet1 = Get-AzVirtualNetwork -ResourceGroupName ExamRefRG -Name VNet1
 $vnet2 = Get-AzVirtualNetwork -ResourceGroupName ExamRefRG -Name VNet2
@@ -52,25 +41,22 @@ $vnet2 = Get-AzVirtualNetwork -ResourceGroupName ExamRefRG -Name VNet2
 Add-AzVirtualNetworkPeering -Name 'VNet2-to-VNet1' -VirtualNetwork $vnet2 -RemoteVirtualNetworkId $vnet1.Id
 Add-AzVirtualNetworkPeering -Name 'VNet1-to-VNet2' -VirtualNetwork $vnet1 -RemoteVirtualNetworkId $vnet2.Id
 ```
-
-
 Peer VNet1 to VNet2
 ```sh
 az network vnet peering create --name VNet1-to-VNet2 --resource-group ExamRefRG --vnet-name VNet1 --allow-vnet-access --remote-vnet VNet2
 az network vnet peering create --name VNet2-to-VNet1 --resource-group ExamRefRG --vnet-name VNet2 --allow-vnet-access --remote-vnet VNet1
 ```
-### Check
+### Check peering
 
 ```powershell
 Get-AzVirtualNetworkPeering -ResourceGroupName ExamRefRG -VirtualNetworkName VNet1 |
 Format-Table VirtualNetworkName, PeeringState
 ```
-
 ```sh
 az network vnet peering list --resource-group ExamRefRG --vnet-name VNet1 -o table
 az network vnet peering list --resource-group ExamRefRG --vnet-name VNet2 -o table
 ```
-## Configure user-defined routes
+### Configure user-defined routes
 First, create the route table resource, then add routes 
 
 Create the route table resource

@@ -592,18 +592,10 @@ az vm extension set --resource-group $RESOURCEGROUP --vm-name SimpleWinVM --name
 
 ## Create availability set
 ```powershell
-$rgName = "ExamRefRG"
-$avSetName = "WebAVSet"
-$location = "West US"
-
-New-AzavailabilitySet -ResourceGroupName $rgName -Name $avSetName -Location $location -PlatformUpdateDomainCount 10 -PlatformFaultDomainCount 3 -Sku "Aligned"
+New-AzavailabilitySet -ResourceGroupName $g -Name $n -Location $l -PlatformUpdateDomainCount 10 -PlatformFaultDomainCount 3 -Sku "Aligned"
 ```
 ```sh
-rgName="ExamRefRG"
-avSetName="WebAVSet"
-location="WestUS"
-
-az vm availability-set create --name $avSetName --resource-group $rgName --platform-fault-domain-count 3 --platform-update-domain-count 10
+az vm availability-set create -n $n -g $g --platform-fault-domain-count 3 --platform-update-domain-count 10
 ```
 ### Invoke a command on a VM
 Run a shell script, `$script` can be supplied inline
