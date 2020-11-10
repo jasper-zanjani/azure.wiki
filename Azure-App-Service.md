@@ -1,4 +1,17 @@
+- [Notes](#notes)
+  - [WebJobs](#webjobs)
+  - [Front Door](#front-door)
+- [Tasks](#tasks)
+    - [List available runtimes](#list-available-runtimes)
+    - [Create new Azure App Service plan](#create-new-azure-app-service-plan)
+    - [Create new web app](#create-new-web-app)
+    - [Deploy image from ACR](#deploy-image-from-acr)
+    - [Deploy from GitHub](#deploy-from-github)
+    - [Create Front Door](#create-front-door)
+
 # Notes
+![](img/az-app-service.png)
+
 Each App Service resource is associated with one of the following **service plans**, which define the amount of resources available.
 - **Free/Shared**: uses a shared infrastructure with minimal storage. No options for deploying different staged versions, routing of traffic, or backups
 - **Basic**: Dedicated compute for app, including avaiilability of SSL and manual scaling of app instance number.
@@ -12,12 +25,19 @@ App Service services:
 - Function Apps
 - (previously) Logic Apps
 
-An **App Services Plan** serves as a container for other App Service compute resources, and works as a server farm. It defines the Azure region, number and size of VMs (workers), and pricing tier.
+An **App Service Plan** serves as a container for other App Service compute resources, and works as a server farm. It defines the Azure region, number and size of VMs (workers), and pricing tier.
 
 ## WebJobs
 WebJobs is a feature of Azure App Service that enables you to run a program or script in the same instance as a web app, API app, or mobile app, at no additional cost and supported **only on Windows App Services**. There are two types:
 - **Continuous** webjobs defaults to running on all instances of the linked web app (although it can be configured to run on only one)
 - **Triggered** webjobs run only when triggered or on a schedule and on only a single instance of the linked web app selected by Azure.
+
+## Front Door
+Sources: 
+- [What is Azure Front Door?](https://docs.microsoft.com/en-us/azure/frontdoor/front-door-overview)
+- Create a Front Door - [PowerShell](https://docs.microsoft.com/en-us/azure/frontdoor/quickstart-create-front-door-powershell)
+
+**Azure Front Door** works like [Azure Load Balancer](Azure-Load-Balancer) for web apps.
 
 # Tasks
 ### List available runtimes
@@ -122,3 +142,78 @@ Set-AzResource -PropertyObject $PropertiesObject -ResourceGroupName myResourceGr
 -ResourceType Microsoft.Web/sites/sourcecontrols -ResourceName $webappname/web `
 -ApiVersion 2015-08-01 -Force
 ```
+### Create Front Door
+Add the `front-door` extension if using Azure CLI
+```sh
+az extension add --name front-door
+```
+Create web apps in two different regions.
+```powershell
+$webapp1 = New-AzWebApp -Name "WebAppContoso-$(Get-Random)" -Location centralus -ResourceGroupName myResourceGroupFD -AppServicePlan myAppServicePlanCentralUS
+$webapp2 = New-AzWebApp -Name "WebAppContoso-$(Get-Random)" -Location southcentralus -ResourceGroupName myResourceGroupFD -AppServicePlan myAppServicePlanSouthCentralUS
+```
+```sh
+az appservice plan create --name myAppServicePlanCentralUS --resource-group myRGFDCentral
+az webapp create --name WebAppContoso1 --resource-group myRGFDCentral --plan myAppServicePlanCentralUS 
+
+az appservice plan create --name myAppServicePlanSouthCentralUS -resource-groupg myRGFDSouthCentral
+az webapp create --name WebAppContoso2 --resource-group myRGFDSouthCentral --plan myAppServicePlanSouthCentralUS
+```
+Create a frontend object
+![](img/az-front-door-frontend.png)
+
+```powershell
+# Create a unique name
+$fdname = "contoso-frontend-$(Get-Random)"
+
+#Create the frontend object
+$FrontendEndObject = New-AzFrontDoorFrontendEndpointObject `
+-Name "frontendEndpoint1" `
+-HostName $fdname".azurefd.net"
+```
+Create the backend pool
+![](img/az-front-door-backend.png)
+```powershell
+# Create backend objects that points to the hostname of the web apps
+$backendObject1 = New-AzFrontDoorBackendObject `
+-Address $webapp1.DefaultHostName
+$backendObject2 = New-AzFrontDoorBackendObject `
+-Address $webapp2.DefaultHostName
+
+# Create a health probe object
+$HealthProbeObject = New-AzFrontDoorHealthProbeSettingObject `
+-Name "HealthProbeSetting"
+
+# Create the load balancing setting object
+$LoadBalancingSettingObject = New-AzFrontDoorLoadBalancingSettingObject `
+-Name "Loadbalancingsetting" `
+-SampleSize "4" `
+-SuccessfulSamplesRequired "2" `
+-AdditionalLatencyInMilliseconds "0"
+
+# Create a backend pool using the backend objects, health probe, and load balancing settings
+$BackendPoolObject = New-AzFrontDoorBackendPoolObject `
+-Name "myBackendPool" `
+-FrontDoorName $fdname `
+-ResourceGroupName myResourceGroupFD `
+-Backend $backendObject1,$backendObject2 `
+-HealthProbeSettingsName "HealthProbeSetting" `
+-LoadBalancingSettingsName "Loadbalancingsetting"
+
+New-AzFrontDoor `
+-Name $fdname `
+-ResourceGroupName myResourceGroupFD `
+-RoutingRule $RoutingRuleObject `
+-BackendPool $BackendPoolObject `
+-FrontendEndpoint $FrontendEndObject `
+-LoadBalancingSetting $LoadBalancingSettingObject `
+-HealthProbeSetting $HealthProbeObject
+```
+```sh
+az network front-door create \
+--resource-group myRGFDCentral \
+--name contoso-frontend \
+--accepted-protocols http https \
+--backend-address webappcontoso1.azurewebsites.net webappcontoso2.azurewebsites.net
+```
+

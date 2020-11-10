@@ -24,9 +24,6 @@
     - [Troubleshoot Azure File Sync](#troubleshoot-azure-file-sync)
     - [Monitoring using Log Analytics](#monitoring-using-log-analytics)
     - [Storage account endpoints](#storage-account-endpoints)
-      - [Default network rule](#default-network-rule)
-      - [Virtual network service endpoint](#virtual-network-service-endpoint)
-      - [Bypass network rules to allow access for Azure services like Event Hub and Recovery Services Vault](#bypass-network-rules-to-allow-access-for-azure-services-like-event-hub-and-recovery-services-vault)
 
 # Notes
 - AZ-103: [<code>2.1</code>](AZ-103#21-create-and-configure-storage-accounts "Create and configure storage accounts") 
@@ -300,18 +297,14 @@ az storage account network-rule list -g $g -n $n --query virtualNetworkRules
 ```
 Enable service endpoint for Azure Storage on an existing virtual network and subnet.
 ```powershell
-Get-AzVirtualNetwork -ResourceGroupName $g -Name $n | 
-  Set-AzVirtualNetworkSubnetConfig -Name "mysubnet" -AddressPrefix "10.0.0.0/24" `
-    -ServiceEndpoint "Microsoft.Storage" | 
-  Set-AzVirtualNetwork
+Get-AzVirtualNetwork -ResourceGroupName $g -Name $n | Set-AzVirtualNetworkSubnetConfig -Name "mysubnet" -AddressPrefix "10.0.0.0/24" -ServiceEndpoint "Microsoft.Storage" |   Set-AzVirtualNetwork
 ```
 ```sh
 az network vnet subnet update -g $g --vnet-name $n --name "mysubnet" --service-endpoints "Microsoft.Storage"
 ```
 Add network rule for VNet and subnet
 ```powershell
-$subnet = Get-AzVirtualNetwork -ResourceGroupName $ng -Name $nn | 
-  Get-AzVirtualNetworkSubnetConfig -Name "mysubnet"
+$subnet = Get-AzVirtualNetwork -ResourceGroupName $ng -Name $nn | Get-AzVirtualNetworkSubnetConfig -Name "mysubnet"
 
 Add-AzStorageAccountNetworkRule -ResourceGroupName $sg -Name $sn -VirtualNetworkResourceId $subnet.Id
 ```

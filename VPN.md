@@ -1,14 +1,86 @@
 - [Notes](#notes)
+  - [VPN gateways](#vpn-gateways)
+    - [Authentication](#authentication)
+    - [High availability](#high-availability)
+  - [ExpressRoute](#expressroute)
 - [Tasks](#tasks)
   - [Create local network gateway](#create-local-network-gateway)
   - [Create a VPN Gateway](#create-a-vpn-gateway)
   - [Create a VPN gateway and VNet peering](#create-a-vpn-gateway-and-vnet-peering)
   - [Use VPN Troubleshoot](#use-vpn-troubleshoot)
+    - [Create S2S VPN](#create-s2s-vpn)
 
 - AZ-103: [<code>4.7</code>](AZ-103#47-integrate-on-premises-network-with-azure-vnets "Integrate on-premises network with Azure VNets")
 
 # Notes
-VPN Gateways must be deployed to a dedicated **gateway subnet** with a minimum size of CIDR /29, although a CIDR /27 address block is recommended. VPN connections between an on-premises network and a VNet are only possible if the network ranges do not overlap.
+Sources:
+- [VPN Gateway design](https://docs.microsoft.com/en-us/azure/vpn-gateway/design)
+- [Connect Azure VPN gateways to multiple on-premises policy-based VPN devices](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-connect-multiple-policybased-rm-ps)
+- [About VPN Gateway configuration settings](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings)
+- [Highly available cross-premises and VNet-to-VNet connectivity](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-highlyavailable)
+- [ExpressRoute connectivity models](https://docs.microsoft.com/en-us/azure/expressroute/expressroute-connectivity-models)
+- Connect a computer to a virtual network using P2S and RADIUS authentication: [PowerShell](https://docs.microsoft.com/en-us/azure/vpn-gateway/point-to-site-how-to-radius-ps)
+
+**Virtual network gateways** can be categorized by the **type** of connection or configuration formed:
+- [VPN gateways](#vpn-gateways)
+- [ExpressRoute gateways](#expressroute-gateways)
+
+Any virtual network can have only a single gateway of each type.
+
+## VPN gateways
+VPN gateways send encrypted traffic between the virtual network and an on-premises location. VPN Gateways must be deployed into their own dedicated subnet (named **"GatewaySubnet"**) with a minimum size of CIDR /29, although a CIDR /27 address block is recommended. VPN connections between an on-premises network and a VNet are only possible if the network ranges do not overlap.
+
+VPN gateways can be classified by the topology of the connection:
+- [**Site-to-Site (S2S)**](https://docs.microsoft.com/en-us/azure/vpn-gateway/design#S2S) connections require an on-premises **VPN device** associated with a public IP address.
+![](img/vpngateway-site-to-site-connection-diagram.png)
+- [**Multi-Site**](https://docs.microsoft.com/en-us/azure/vpn-gateway/design#Multi) connections require a **RouteBased** VPN type. 
+![](img/vpngateway-multisite-connection-diagram.png)
+- [**Point-to-Site (P2S)**](https://docs.microsoft.com/en-us/azure/vpn-gateway/design#P2S) allows individual computers to securely connect to a VNet without need for a VPN device, which is useful for telecommuting, and can use SSTP, OpenVPN, or IKEv2. There are several [authentication](#authentication) considerations.
+![](img/point-to-site.png)
+- [**VNet-to-VNet**](https://docs.microsoft.com/en-us/azure/vpn-gateway/design#V2V) connections are also possible, but VNet [peering](VNet#peering) may be preferable if the virtual networks meet certain requirements.
+![](img/vpngateway-vnet-to-vnet-connection-diagram.png)
+
+VPN gateways can also be classified on [VPN type](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings#vpntype). 
+- Route-based VPNs (previously called "dynamic routing gateways") require routes to be defined in a routing table to direct packets into tunnel interfaces.
+![](img/routebasedmultisite.png)
+- Policy-based VPNs (previously called "static routing gateways" in the classic deployment model) can only be used on the Basic gateway SKU and offer only a single S2S tunnel.
+![](img/policybasedmultisite.png)
+
+There is a profusion of [Gateway SKUs](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings#gwsku) that determine the maximum connections, throughput, and availability of other features like BGP and zone-redundancy available for each topology.
+
+A VPN gateway also requires a **local network gateway** (previously referred to as a Local Site), which is an Azure resource representing the on-premises VPN device or VPN concentrator.
+
+### Authentication
+Azure P2S VPN connections support several authentication methods:
+- Azure AD authentication (Windows 10 only)
+- RADIUS server
+- VPN Gateway native certificate authentication
+
+The VPN gateway acts as a pass-through forwarding authentication messages between the connecting device and the RADIUS server. The RADIUS server can be deployed on-premises or in the Azure VNet, and two such servers can be deployed for high availability.
+- If deployed on-premises, a S2S VPN to the site is required, and ExpressRoute is not usable.
+- AD domain authentication requires a RADIUS server that integrates with the AD server.
+
+### High availability
+Every Azure VPN gateway consists of two instances in an active-standby configuration. During failover, a brief interruption of 10-15 seconds for planned maintenance or up to 60-90 seconds in the case of unplanned disruption, may occur.
+
+![](img/active-standby.png)
+
+But the gateway can be configured to be **active-active**, which will establish S2S VPN tunnels to both gateway instances with traffic being routed through both tunnels simultaneously. There will still be only a single connection resource, but the on-premises VPN device must be configured to establish both of these tunnels.
+
+![](img/active-active.png)
+
+The most highly available arrangement would use multiple VPN devices with the VPN gateway in active-active configuration. This will create 4 IPsec tunnels that will evenly receive traffic from Azure.
+
+This will require two local network gateways and two connections.
+
+![](img/dual-redundancy.png)
+
+## ExpressRoute
+There are four main architectures used with ExpressRoute
+- **Co-location with cloud exchange**: Providers can offer connectivity.
+- **Point-to-point Ethernet connection**:
+- **Any-to-any (IPVPN) networks**:
+
 
 # Tasks
 ## Create local network gateway
@@ -22,13 +94,6 @@ $gateway = Get-AzVirtualNetworkGateway -Name VPNGW1 -ResourceGroupName ExamRefRG
 $conn = New-AzVirtualNetworkGatewayConnection -Name OnPremConnection -ResourceGroupName ExamRefRG -Location 'West Europe' -VirtualNetworkGateway1 $gateway -LocalNetworkGateway2 $localnw -ConnectionType IPsec -SharedKey "abc123"
 ```
 
-```sh
-az network local-gateway create --gateway-ip-address 53.50.123.195 --name LocalNetGW --resource-group ExamRefRG --local-address-prefixes 10.5.0.0/16
-```
-Create VPN connection
-```sh
-az network vpn-connection create --name OnPremConnection --resource-group ExamRefRG --vnet-gateway1 VPNGW1 --location WestEurope --shared-key abc123 --local-gateway2 LocalNetGW
-```
 ## Create a VPN Gateway
 
 ```powershell
@@ -133,4 +198,19 @@ az storage container create --account-name examrefstorage --account-key {storage
 Start VPN Troubleshoot
 ```sh
 az network watcher troubleshooting start --resource-group ExamRefRG --resource Vnet1-to-Vnet2 --resource-type vpnConnection --storage-account examrefstorage --storage-path https://examrefstorage.blob.core.windows.net/logs --output json
+```
+### Create S2S VPN
+AZ-103: 395
+```
+$lgwip = 53.50.123.195
+$key = "abc123"
+```
+```powershell
+$lgw = New-AzLocalNetworkGateway -ResourceGroupName $g -Name $n -Location $l -GatewayIpAddress $lgwip -AddressPrefix "10.5.0.0/16"
+$vgw = Get-AzVirtualNetworkGateway -ResourceGroupNAme -Name
+New-AzVirtualNetworkGatewayConnection -ResourceGroupName $g -Name $n -Location $l -VirtualNetworkGateway1 $vgw -LocalNetworkGateway2 $lgw -ConnectionType IPsec -SharedKey $key
+```
+```sh
+az network local-gateway create --gateway-ip-address $lgwip --name LocalNetGW --resource-group ExamRefRG --local-address-prefixes 10.5.0.0/16
+az network vpn-connection create --name OnPremConnection --resource-group ExamRefRG --vnet-gateway1 VPNGW1 --location WestEurope --shared-key $key --local-gateway2 LocalNetGW
 ```
