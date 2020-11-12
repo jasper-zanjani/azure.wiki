@@ -6,6 +6,9 @@
 - [Tasks](#tasks)
     - [Persistent volume claim](#persistent-volume-claim)
     - [Provision Azure Disk](#provision-azure-disk)
+    - [Create cluster](#create-cluster)
+    - [Add node pool](#add-node-pool)
+- [Sources](#sources)
 
 # Notes
 **Kubernetes** (Greek for "helmsman", "pilot", or "captain" and "k8s" for short) has emerged as the leading container orchestrator in the industry since 2018. It is a **container management** or **orchestration** system developed by Google after deciding to release an internal container management system named "Borg" to the public and donating it to the **Cloud Native Computing Foundation**.
@@ -88,3 +91,39 @@ parameters:
   storageaccounttype: Premium_LRS
   kind: Managed
 ```
+### Create cluster
+PowerShell does not offer an option to generate SSH keys for access to the cluster; `ssh-keygen` must be used.
+```powershell
+$Password = Read-Host -Prompt 'Please enter your password' -AsSecureString
+
+New-AzAKS -ResourceGroupName $g -Name $n `
+-KubernetesVersion 1.16.7 `
+-NodeCount 2 `
+-NetworkPlugin azure `
+-NodeVmSetType VirtualMachineScaleSets `
+-WindowsProfileAdminUserName azureuser `
+-WindowsProfileAdminUserPassword $Password
+```
+```sh
+PASSWORD="P@ssw0rd1234"
+
+az aks create -g $g -n $n
+--generate-ssh-keys \
+--enable-addons monitoring \
+--node-count 2 \
+--network-plugin azure \
+--vm-set-type VirtualMachineScaleSets \
+--windows-admin-username azureuser \
+--windows-admin-password $PASSWORD
+```
+### Add node pool
+```password
+New-AzAksNodePool -ResourceGroupName $g -Name npwin -ClusterName $c -OsType Windows -KubernetesVersion 1.16.7
+```
+```sh
+az aks nodepool add -g $g -n $n --cluster-name $c \
+  --os-type Windows \
+  --node-count 1
+```
+# Sources
+- Create a Windows Server container on an AKS cluster [Azure CLI](https://docs.microsoft.com/en-us/azure/aks/windows-container-cli) [PowerShell](https://docs.microsoft.com/en-us/azure/aks/windows-container-powershell)

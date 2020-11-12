@@ -1,6 +1,6 @@
 - [Notes](#notes)
 - [Tasks](#tasks)
-  - [VM extension](#vm-extension)
+    - [VM extension](#vm-extension)
     - [Packet Capture](#packet-capture)
     - [IP Flow Verify](#ip-flow-verify)
     - [Next Hop](#next-hop)
@@ -17,7 +17,7 @@ Network Watcher monitoring and diagnostic tools:
 - [Network Topology](Task-Network-Watcher#network-topology)
 
 # Tasks
-## VM extension
+### VM extension
 ```powershell
 Set-AzVMExtension -ResourceGroupName ExamRefRG -Location "West Europe" -VMName VM1 -Name networkWatcherAgent -Publisher Microsoft.Azure.NetworkWatcher -Type NetworkWatcherAgentWindows -TypeHandlerVersion 1.4
 ```

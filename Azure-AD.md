@@ -1,19 +1,32 @@
 - [Notes](#notes)
+  - [Roles](#roles)
   - [Password](#password)
   - [B2B](#b2b)
+  - [Joining a device](#joining-a-device)
+  - [SSPR](#sspr)
 - [Tasks](#tasks)
     - [Add guest user](#add-guest-user)
     - [Add users in bulk](#add-users-in-bulk)
     - [Licenses](#licenses)
     - [Enable MFA](#enable-mfa)
+    - [Enable SSPR](#enable-sspr)
     - [Add custom domain name](#add-custom-domain-name)
+- [Sources](#sources)
 
 - AZ-103: [<code>5.1</code>](AZ-103#51-manage-azure-ad "Manage Azure AD") [<code>5.2</code>](AZ-103#52-manage-azure-ad-objects "Manage Azure AD objects")
 - AZ-104: [<code>1.1</code>](AZ-104#11-manage-azure-ad-objects "Manage Azure AD objects")
 
 # Notes
 Azure AD has its own set of roles which apply to Azure AD resources and which are distinct from those of Azure [RBAC](#rbac).
-- **Global Administrator** can manage access to administrative features in AAD and can grant administrator roles to other users. An AAD Global Administrator **can also temporarily elevate their own access to the Azure RBAC role of User Access Administrator manage all Azure subscriptions and management groups**. Whoever signs up for the directory is automatically assigned this role.
+
+The terms **tenant** and **directory** are deeply connected and often confused with one another. 
+- A tenant refers to an instance of Azure AD that is tied to a subscription, and refers to the organization.
+- Each tenant is associated with a dedicated and trusted directory that includes the tenant's users, groups, and apps.
+
+
+## Roles
+- **Global Administrator** can manage access to administrative features in AAD and can grant administrator roles to other users. An AAD Global Administrator **can also [temporarily elevate](RBAC#elevate-permissions) their own access to the Azure RBAC role of User Access Administrator in order to manage all Azure subscriptions and management groups**. Whoever signs up for the directory is automatically assigned this role.
+- Device administrator
 
 ## Password
 In order to make sure AD users can change their password either locally or in the cloud, Azure AD has to be upgraded to **Premium**. **Enterprise State Roaming** allows users to securely synchronize user settings and application settings to Azure.
@@ -22,6 +35,15 @@ In order to make sure AD users can change their password either locally or in th
 
 ## B2B
 **Business-to-business (B2B)** collaboration allows you to invite **guest users** into your own ([What is guest user access in Azure Active Directory B2B?](https://docs.microsoft.com/en-us/azure/active-directory/external-identities/what-is-b2b))
+
+## Joining a device
+When you join a device to an Azure AD tenant's domain, Azure AD creates local administrator accounts on the device for:
+- The user joining the device
+- The Azure AD global administrator
+- The Azure AD device administrator
+
+## SSPR
+Administrator accounts are treated differently from other user accounts for SSPR and have a "strong default **two-gate** password reset policy", which requires two pieces of authentication data and foregoes the use of security questions.
 
 # Tasks
 ### Add guest user
@@ -75,9 +97,6 @@ Set-AzureADUser -UsageLocation 'US'
 ![](img/az-ad-licenses-all-products-3.jpg)
 
 ### Enable MFA
-Sources:
-- [Tutorial: Secure user sign-in events with Azure Multi-Factor Authentication](https://docs.microsoft.com/en-in/azure/active-directory/authentication/tutorial-enable-azure-mfa)
-
 Create a **Conditional Access policy** to enforce MFA with specified users.
 
 ![](img/az-ad.jpg)
@@ -88,6 +107,14 @@ Create a **Conditional Access policy** to enforce MFA with specified users.
 ![](img/az-ad-cap-3.jpg)
 ![](img/az-ad-cap-4.jpg)
 
+### Enable SSPR
+![](img/az-ad-sspr-0.jpg)
+![](img/az-ad-sspr-1.jpg)
+
 ### Add custom domain name
 AZ-103: 410
 ![](img/az-ad-domain-name.jpg)
+# Sources
+- [Tutorial: Secure user sign-in events with Azure Multi-Factor Authentication](https://docs.microsoft.com/en-in/azure/active-directory/authentication/tutorial-enable-azure-mfa)
+- [How to manage the local administrators group on Azure AD joined devices](https://docs.microsoft.com/en-us/azure/active-directory/devices/assign-local-admin)
+- [Password policies and account restrictions in Azure AD](https://docs.microsoft.com/en-us/azure/active-directory/authentication/concept-sspr-policy#administrator-reset-policy-differences)

@@ -1,15 +1,16 @@
 - [Notes](#notes)
-    - [Roles](#roles)
-      - [User Access Administrator](#user-access-administrator)
+  - [Roles](#roles)
+    - [Role assignments](#role-assignments)
+    - [Built-in roles](#built-in-roles)
+    - [Custom roles](#custom-roles)
 - [Tasks](#tasks)
-  - [Assignment](#assignment)
-    - [Create](#create)
-    - [Delete](#delete)
-  - [Role definition](#role-definition)
-    - [Read](#read)
-    - [Create](#create-1)
-  - [Configure cost center quotas and tagging](#configure-cost-center-quotas-and-tagging)
-  - [Elevate permissions](#elevate-permissions)
+    - [Create assignment](#create-assignment)
+    - [Delete assignment](#delete-assignment)
+    - [Read assignment](#read-assignment)
+    - [Create role definition](#create-role-definition)
+    - [Configure cost center quotas and tagging](#configure-cost-center-quotas-and-tagging)
+    - [Elevate permissions](#elevate-permissions)
+- [Sources](#sources)
 
 - AZ-103: [<code>1.4</code>](AZ-103#14-manage-rbac "Manage RBAC")
 - AZ-104: [<code>1.2</code>](AZ-104#12-manage-rbac "Manage RBAC")
@@ -35,54 +36,77 @@ RBAC roles can be used to grant rights to 2 types of principals:
 
 RBAC roles can also be applied to a subscription through **Management Groups**, which represent the recommended practice for ensuring consistent application of tenant-wide security. Management groups form a hierarchy where each child inherits policy from its single parent while having additional controls. There is a single Management Group at the root of the hierarchy, associated with the Azure AD tenant (which is associated, in turn, with a subscription) that cannot be moved or deleted. 
 
-### Roles
-There are more than **seventy** built-in RBAC roles, of which **four** are considered foundational:
-- **Owner** has full access to all resources and **can** delegate access. Service Administrator and Co-Administrators are assigned this role at the subscription scope.
-- **Contributor** can create and manage all resources, but **cannot** delegate access.
-- **Reader** can view resources.
-- **User Access Administrator** only manages user access to resources.
-
-#### User Access Administrator
-This role grants the following permissions at the subscription scope, which are necessary to assign a user administrative access at the subscription scope: <sup>[?](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/3-elevate-your-access-user-access-admin)</sup>
-- `Microsoft.Authorization/roleAssignments/write`
-- `Microsoft.Authorization/roleAssignments/delete`
-
-RBAC is configured by selecting a **role** and associating it with a **security principal**, such as a user, group, or service identity. Child reosurces inherit the roles of their parents (role inheritance).
-
-Components of a role assignment:
-- **Security principal**: objects associated with a role definition and a scope to apply RBAC to azure resources (i.e. a user, group, service principal, or **managed identity** which is an application registration that is managed automatically by Azure and an Azure service)
-- **Role definition**: list of permissions which define what actions can or cannot be performed against a resource. In addition to the 4 foundational roles, there are many other built-in roles and custom roles can be defined using a JSON file.
-- **Scope**: 4 scopes at which RBAC can be applied: Management groups, subscriptions, resource groups, and resources
-
+## Roles
 Azure methods of administering access to resources can be divided into two groups
-- **Classic** subscription administration roles 
-  - Account Administrator
-  - Service Administrator
-  - Co-Administrator
+- Classic subscription administrators have full access to a subcription. They can access resources through Azure Portal, ARM APIs (PowerShell and CLI), and classic deployment model APIs. By default, the account that is used to sign up for a subscription is automatically set as both **Account Administrator** and **Service Administrator**. There can only be one Account Administrator per account and only 1 Service Administrator per subscription. **Co-Administrators** have the same access as Service Administrators, and there can be 200 of them per subscription, but cannot change the association of subscriptions to directories.
 - **Role-Based Access Controls (RBAC)**: There are more than **70** built-in RBAC roles, allowing fine-grained access management, but **4** of them are foundational:
   - **Owner** has full access to all resources and **can** delegate access. Service Administrator and Co-Administrators are assigned this role at the subscription scope.
   - **Contributor** can create and manage all resources (full read/write privileges), but **cannot** delegate access.
   - **Reader** can view resources.
   - **User Access Administrator** only manages user access to resources.
 
-Classic subscription administrators have full access to a subcription. They can access resources through Azure Portal, ARM APIs (PowerShell and CLI), and classic deployment model APIs. By default, the account that is used to sign up for a subscription is automatically set as both **Account Administrator** and **Service Administrator**. There can only be one Account Administrator per account and only 1 Service Administrator per subscription. **Co-Administrators** have the same access as Service Administrators, and there can be 200 of them per subscription, but cannot change the association of subscriptions to directories.
+RBAC is configured by selecting a **role** and associating it with a **security principal**, such as a user, group, or service identity. Child reosurces inherit the roles of their parents (role inheritance).
 
+Components of a role assignment:
+- **Security principal**: objects associated with a role definition and a scope to apply RBAC to azure resources (i.e. a user, group, service principal, or **managed identity** which is an application registration that is managed automatically by Azure and an Azure service)
+  - **User principal**: identity associated with a user or group of users.
+  - **Service principal**: identity associated with an application.
+- [**Role definition**](#role-definition): list of permissions which define what actions can or cannot be performed against a resource. In addition to the 4 foundational roles, there are many other built-in roles and custom roles can be defined using a JSON file.
+- **Scope**: 4 scopes at which RBAC can be applied: Management groups, subscriptions, resource groups, and resources
+
+### Role assignments
 Current assignments for classic admins can be seen in the **Properties blade** of a subscription in Azure Portal. Co-Administrator assignments can be added by opening the **Access Control (IAM)** blade of a subscription, then clicking the **Add co-administrator** button.
 
 RBAC roles are supported only by Azure Portal and the ARM APIs. Access is applied to a **scope**, which includes subscriptions, resource groups, or resources: a policy applied to a subscription is said to be at the "subscription scope". Policy can also be applied to Management Groups, which is an additional scope above subscription. In this way, several subscriptions can inherit a single policy through a Management Group.
 
-There is a built-in role named **Resource Policy Contributor**, which includes access to most Policy operations and should be considered privileged.
-
-RBAC roles can be used to grant rights to 2 types of principals:
-- **User principal**: identity associated with a user or group of users.
-- **Service principal**: identity associated with an application.
-
 RBAC roles can also be applied to a subscription through **Management Groups**, which represent the recommended practice for ensuring consistent application of tenant-wide security. Management groups form a hierarchy where each child inherits policy from its single parent while having additional controls. There is a single Management Group at the root of the hierarchy, associated with the Azure AD tenant (which is associated, in turn, with a subscription) that cannot be moved or deleted. 
 
+### Built-in roles
+- [**Cloud Device Administrator**](https://docs.microsoft.com/en-us/azure/active-directory/roles/permissions-reference#cloud-device-administrator-permissions) users have full access to manage devices in Azure AD.
+- **Resource Policy Contributor** includes access to most Policy operations and should be considered privileged.
+- [**User Administrator**](https://docs.microsoft.com/en-us/azure/active-directory/roles/permissions-reference#user-administrator-permissions) can manage all aspects of users and groups, including resetting passwords for limited admins.
+- **User Access Administrator** grants the following permissions at the subscription scope, which are necessary to assign a user administrative access at the subscription scope
+  - `Microsoft.Authorization/roleAssignments/write`
+  - `Microsoft.Authorization/roleAssignments/delete`
+
+### Custom roles
+Custom roles configure two types of privileges and are specified by two different properties of the definition JSON file: Management and Data. This provides safety from allowing unrestricted access to data.
+
+The values of these properties is an array of strings, each of which follows the format `Company.ProviderName/ResourceType/Action` where `action` can be of values `read`, `write`, `action`, `delete`, or `*`.
+
+Privilege | Property that defines allowed permissions | Property that defines denied permissions
+--- | --- | ---
+**Management** | `Actions` | `NotActions`
+**Data**  | `DataActions` | `NotDataActions`
+
+#### Contributor
+```json
+{
+  "Name": "Contributor",
+  "Id": "b24988ac-6180-42a0-ab88-20f7382dd24c",
+  "IsCustom": false,
+  "Description": "Lets you manage everything except access to resources.",
+  "Actions": [
+    "*"
+  ],
+  "NotActions": [
+    "Microsoft.Authorization/*/Delete",
+    "Microsoft.Authorization/*/Write",
+    "Microsoft.Authorization/elevateAccess/Action",
+    "Microsoft.Blueprint/blueprintAssignments/write",
+    "Microsoft.Blueprint/blueprintAssignments/delete"
+  ],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/"
+  ]
+}
+```
+
 # Tasks
-## Assignment
-### Create
-Assign the Owner role to a user at the subscription scope <sup>[?](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/3-elevate-your-access-user-access-admin)</sup>
+### Create assignment
+Assign the Owner role to a user at the subscription scope
 
 - Navigate to resource group > Access Control (IAM) > Role Assignments tab > Add > Add Role Assignment
 - Open Subscription > Access Control (IAM) > Add Role Assignment> select a Role > Select target principal
@@ -106,7 +130,7 @@ az role assignment create --assignee "cloudadmin@opsgility.onmicrosoft.com" --ro
 ```sh
 az role assignment create --assignee rbacuser@example.com --role "Owner" --subscription <subscription_name_or_id>
 ```
-### Delete
+### Delete assignment
 
 Navigate to resource group > **Access Control (IAM)** > **Role Assignments** tab > Select one or more security principals > **Remove**
 
@@ -131,12 +155,7 @@ Azure AD group
 g=$(az ad group list --query "[?displayName=='Cloud Admins'].objectId" -o tsv)
 az role assignment delete --role "Virtual Machine Contributor" -–assignee-object-id $g --resource-group $rg
 ```
-## Role definition
-```json
-
-```
-
-### Read
+### Read assignment
 ```powershell
 Get-AzRoleDefinition -Name "Virtual Machine Contributor" | ConvertTo-Json
 ```
@@ -156,11 +175,11 @@ View all role assignments in a subscription
 az role assignment list --all
 ```
 
-### Create
+### Create role definition
 ```powershell
 New-AzRoleDefinition -InputFile "C:\ARM_templates\customrole1.json"
 ```
-## Configure cost center quotas and tagging
+### Configure cost center quotas and tagging
 
 Grant a group RBAC rights
 ```powershell
@@ -173,7 +192,7 @@ $group = Get-AzADGRoup -SearchString "Cloud Admins"
 Remove-AzRoleAssignment -ObjectId $group.Id -RoleDefinitionName "Virtual Machine Contributor" -ResourceGroupName ExamRefRG
 ```
 
-## Elevate permissions
+### Elevate permissions
 For [Azure AD](Azure-AD) Global Administrators who want to temporarily elevate permissions 
 
 1. Sign into Azure portal as an Azure AD Global Administrator.<sup>[?](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/4-exercise-elevate-permissions)</sup>
@@ -182,3 +201,7 @@ For [Azure AD](Azure-AD) Global Administrators who want to temporarily elevate p
 3. Sign out and sign in again.
 4. [Assign roles](Assign-roles)
 5. Revoke elevated access by returning to **Azure Active Directory** > **Properties** and selecting **No** under "Access management for Azure resources".
+
+# Sources
+- [Elevating global administrator access](https://docs.microsoft.com/en-us/learn/modules/manage-subscription-access-azure-rbac/3-elevate-your-access-user-access-admin)
+- [Understand Azure role definitions](https://docs.microsoft.com/en-us/azure/role-based-access-control/role-definitions)

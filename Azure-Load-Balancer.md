@@ -42,7 +42,7 @@ If the backend resources of a load balancer don't have instance-level public IP 
 ## Backend
 Any VM can only a member of the backend pool of a single internal load balancer and simultaneously a single external load balancer. But a VM may not be a member of more than one external load balancer, nor more than one internal load balancer.
 
-Basic SKU Backend pools must comprise either a single VM, VMs in the same availability set, or a VM scale set. Only Standard SKU backends can accept VMs in a single VNet that are not explicitly assigned to an availability set.
+Basic SKU Backend pools must comprise either a single VM or VMs in the same [**availability set**](VM#high-availability) or [**scale set**](VM#high-availability). Only Standard SKU backends can accept VMs in a single VNet that are not explicitly assigned to an availability set.
 
 ## Outbound connections
 

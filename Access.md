@@ -1,4 +1,4 @@
-Azure methods of administering access to resources can be divided into **two** groups ([Azure AD roles](#azure-ad) has its own roles)
+Azure methods of administering access to resources can be divided into **two** groups ([Azure AD](#azure-ad) has its own roles)
 - [**Role-Based Access Control (RBAC)**](RBAC) allows fine-grained access management
 - [**Classic subscription administration roles**](#classic) include Account Administrator, Service Administrator, and Co-Administrator
 

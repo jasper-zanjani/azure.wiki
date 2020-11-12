@@ -7,7 +7,7 @@
     - [Check disks required for selected blobs](#check-disks-required-for-selected-blobs)
 
 # Notes
-**Import/Export service** allows the physical shipment of disks to Azure for import.
+**Import/Export service** allows the physical shipment of disks to Azure for import. This data must be placed into blob or file storage.
 
 1. Procure 2.5-inch SATA or 3.5-inch HDD disks. SAS is not acceptable.
 2. Connect the disks to a Windows machine.

@@ -4,6 +4,7 @@
     - [Azure VM Agent](#azure-vm-agent)
     - [Azure Linux VM Agent](#azure-linux-vm-agent)
   - [Containers](#containers)
+  - [Reports](#reports)
 - [Tasks](#tasks)
     - [Create Recovery Services Vault](#create-recovery-services-vault)
     - [Enable MFA](#enable-mfa)
@@ -13,19 +14,17 @@
     - [Enable VM backup](#enable-vm-backup)
     - [Initiate backup](#initiate-backup)
     - [List containers](#list-containers)
+- [Sources](#sources)
 
 - AZ-103: [<code>2.4</code>](AZ-103#24-implement-azure-backup "Implement Azure Backup")
 - AZ-104: [<code>5.2</code>](AZ-104#52-implement-backup-and-recovery "Implement backup and recovery")
 
 # Notes
-Sources
-- [Azure Backup architecture and components](https://docs.microsoft.com/en-us/azure/backup/backup-architecture)
-- [Azure Virtual Machine Agent overview](https://docs.microsoft.com/en-us/azure/virtual-machines/extensions/agent-windows)
-
-A **Recovery Services Vault** is a resource used to centrally manage backing up and recovering Azure resources, and the centerpiece of any backup strategy. A RSV can only back up data that exists in its region.
+A **Recovery Services Vault** is a resource used to centrally manage backing up and recovering Azure resources, and the centerpiece of any backup strategy.
 - A **Backup  protection policy** defines how a backup plan is implemented. These are most easily created through the Portal.
+- A vault can only back up data from other resources that exist in its region.
 
-**Azure Backup** can backup on-prem servers, cloud-based VMs, and virtualized workloads like SQL Server and Sharepoint. <sup>AZ-103 p. 159</sup>
+**Azure Backup** can backup on-prem servers, cloud-based VMs, and virtualized workloads like SQL Server and Sharepoint. However Azure SQL databases are already backed up by an automatic service by default. <sup>AZ-103 p. 159</sup>
 - On-prem machines can be backed up using several [agents](#agents) <sup>AZ-103 p. 162</sup>
   - [MARS Agent](#mars-agent)
   - System Center Data Protection Manager (DPM) or Microsoft Azure Backup Server (MABS) can be used as backup servers. The backup server can then be backed up to a [Recovery Services vault](#recovery-services-vault)
@@ -33,6 +32,8 @@ A **Recovery Services Vault** is a resource used to centrally manage backing up 
   - Directly using an extension on the [**Azure VM Agent**](#azure-vm-agent), which comes preinstalled on Marketplace images
   - Specific files and folders on a VM can be backed up by running the MARS agent
   - To the MABS running in Azure, which can then be backed up to a Recovery Services vault
+
+Storage accounts can be backed up, but **not** blob storage. Blob storage is already replicated locally, which provides fault-tolerance. Instead, you can use snapshots.
 
 ## Agents
 ### MARS Agent
@@ -51,7 +52,10 @@ When installed, the `Get-AzVM` command exposes a `ProvisionVMAgent` property wit
 The **Microsoft Azure Linux Agent (waagent)** manage VM interaction with the Azure Fabric Controller on Linux VMs. <sup>[MS Docs](https://docs.microsoft.com/en-us/azure/virtual-machines/extensions/agent-linux "Understanding and using the Azure Linux Agent")</sup>
 
 ## Containers
-There appear to be resources that house items to be protected that can be [enumerated](#list-containers). Commands like
+There appear to be resources that house items to be protected that can be [enumerated](#list-containers).
+
+## Reports
+Log Analytics workspaces must be located in the same region as the Recovery Services vault in order to store Backup reports.
 
 # Tasks
 ### Create Recovery Services Vault
@@ -178,3 +182,7 @@ Preserve only the "name" attribute of the first item, which itself is a semicolo
 ```sh
 az backup container list -g $g -v $v --backup-management-type AzureIaasVM --query [0].name
 ```
+# Sources
+Sources
+- [Azure Backup architecture and components](https://docs.microsoft.com/en-us/azure/backup/backup-architecture)
+- [Azure Virtual Machine Agent overview](https://docs.microsoft.com/en-us/azure/virtual-machines/extensions/agent-windows)

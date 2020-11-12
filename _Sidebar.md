@@ -5,7 +5,6 @@
 - [AZ-104](AZ-104)
 
 ## Topics
-- [Alerts](Alerts)
 - [Access and permissions](Access)
   - [Classic](Access#classic)
   - [RBAC](RBAC)
@@ -21,7 +20,7 @@
   - [Alerts](Alerts)
 - Networking
   - [Load balancing](Azure-Load-Balancer)
-  - [Network Security Groups](NSG)
+  - [Network Security Groups](VNet#network-security-groups)
   - [Network Watcher](Network-Watcher)
   - [VNets](VNet)
   - [VPN](VPN)

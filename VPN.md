@@ -4,23 +4,16 @@
     - [High availability](#high-availability)
   - [ExpressRoute](#expressroute)
 - [Tasks](#tasks)
-  - [Create local network gateway](#create-local-network-gateway)
-  - [Create a VPN Gateway](#create-a-vpn-gateway)
-  - [Create a VPN gateway and VNet peering](#create-a-vpn-gateway-and-vnet-peering)
-  - [Use VPN Troubleshoot](#use-vpn-troubleshoot)
+    - [Create local network gateway](#create-local-network-gateway)
+    - [Create a VPN Gateway](#create-a-vpn-gateway)
+    - [Create a VPN gateway and VNet peering](#create-a-vpn-gateway-and-vnet-peering)
+    - [Use VPN Troubleshoot](#use-vpn-troubleshoot)
     - [Create S2S VPN](#create-s2s-vpn)
+- [Sources](#sources)
 
 - AZ-103: [<code>4.7</code>](AZ-103#47-integrate-on-premises-network-with-azure-vnets "Integrate on-premises network with Azure VNets")
 
 # Notes
-Sources:
-- [VPN Gateway design](https://docs.microsoft.com/en-us/azure/vpn-gateway/design)
-- [Connect Azure VPN gateways to multiple on-premises policy-based VPN devices](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-connect-multiple-policybased-rm-ps)
-- [About VPN Gateway configuration settings](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings)
-- [Highly available cross-premises and VNet-to-VNet connectivity](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-highlyavailable)
-- [ExpressRoute connectivity models](https://docs.microsoft.com/en-us/azure/expressroute/expressroute-connectivity-models)
-- Connect a computer to a virtual network using P2S and RADIUS authentication: [PowerShell](https://docs.microsoft.com/en-us/azure/vpn-gateway/point-to-site-how-to-radius-ps)
-
 **Virtual network gateways** can be categorized by the **type** of connection or configuration formed:
 - [VPN gateways](#vpn-gateways)
 - [ExpressRoute gateways](#expressroute-gateways)
@@ -69,21 +62,21 @@ But the gateway can be configured to be **active-active**, which will establish 
 
 ![](img/active-active.png)
 
-The most highly available arrangement would use multiple VPN devices with the VPN gateway in active-active configuration. This will create 4 IPsec tunnels that will evenly receive traffic from Azure.
+The most highly available arrangement would use multiple VPN devices with the VPN gateway in active-active configuration. 
 
-This will require two local network gateways and two connections.
+This diagram illustrates two local gateways with the VPN gateway in active-active configuration, creating 4 IPsec tunnels that evenly receive traffic from Azure.
 
 ![](img/dual-redundancy.png)
 
 ## ExpressRoute
 There are four main architectures used with ExpressRoute
-- **Co-location with cloud exchange**: Providers can offer connectivity.
-- **Point-to-point Ethernet connection**:
-- **Any-to-any (IPVPN) networks**:
+- **Any-to-any connection** is used to integrate on-premises WANs using IPVPN.
+- **Co-location with cloud exchange** is used to order virtual cross-connections to the Azure cloud through the co-location provider's Ethernet exchange.
+- **Point-to-point Ethernet connection** is used to configure on-premises data center connectivity to Azure through individual point-to-point links
 
 
 # Tasks
-## Create local network gateway
+### Create local network gateway
 
 ```powershell
 $localnw = New-AzLocalNetworkGateway -Name LocalNetGW -ResourceGroupName ExamRefRG -Location "West Europe" -GatewayIpAddress "53.50.123.195" -AddressPrefix "10.5.0.0/16" 
@@ -93,8 +86,7 @@ Create VPN connection
 $gateway = Get-AzVirtualNetworkGateway -Name VPNGW1 -ResourceGroupName ExamRefRG
 $conn = New-AzVirtualNetworkGatewayConnection -Name OnPremConnection -ResourceGroupName ExamRefRG -Location 'West Europe' -VirtualNetworkGateway1 $gateway -LocalNetworkGateway2 $localnw -ConnectionType IPsec -SharedKey "abc123"
 ```
-
-## Create a VPN Gateway
+### Create a VPN Gateway
 
 ```powershell
 $rg = ExamRefRG
@@ -120,7 +112,7 @@ az network vnet subnet create --name GatewaySubnet --vnet-name VNet1 --resource-
 az network public-ip create --name VNet1-GW-IP --resource-group ExamRefRG --location NorthEurope
 az network vnet-gateway create --name VNet1-GW --resource-group ExamRefRG --gateway-type vpn --sku VpnGw1 --vpn-type RouteBased --vnet VNet1 --public-ip-addresses VNet1-GW-IP --location NorthEurope
 ```
-## Create a VPN gateway and VNet peering
+### Create a VPN gateway and VNet peering
 
 Create gateway subnets in VNet2 and VNet3
 ```powershell
@@ -171,14 +163,13 @@ Create connections between VPN gateways
 az network vpn-connection create --name VNet2-to-VNet3 --resource-group ExamRefRG --vnet-gateway1 VNet2-GW --vnet-gateway2 VNet3-GW --shared-key secretkey123 --location NorthEurope
 az network vpn-connection create --name VNet3-to-VNet2 --resource-group ExamRefRG --vnet-gateway1 VNet3-GW --vnet-gateway2 VNet2-GW --shared-key secretkey123 --location WestEurope
 ```
-## Use VPN Troubleshoot
+### Use VPN Troubleshoot
 
 Get the Network Watcher resource
 ```powershell
 $nw = Get-AzResource | Where ResourceType -eq Microsoft.Network/networkWatchers -and Location -eq WestEurope
 $networkWatcher = Get-AzNetworkWatcher -Name $nw.Name -ResourceGroupName $nw.ResourceGroupName
 ```
-[Create storage account](Task-Storage)
 
 Get the connection to troubleshoot
 ```powershell
@@ -214,3 +205,10 @@ New-AzVirtualNetworkGatewayConnection -ResourceGroupName $g -Name $n -Location $
 az network local-gateway create --gateway-ip-address $lgwip --name LocalNetGW --resource-group ExamRefRG --local-address-prefixes 10.5.0.0/16
 az network vpn-connection create --name OnPremConnection --resource-group ExamRefRG --vnet-gateway1 VPNGW1 --location WestEurope --shared-key $key --local-gateway2 LocalNetGW
 ```
+# Sources
+- [VPN Gateway design](https://docs.microsoft.com/en-us/azure/vpn-gateway/design)
+- [Connect Azure VPN gateways to multiple on-premises policy-based VPN devices](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-connect-multiple-policybased-rm-ps)
+- [About VPN Gateway configuration settings](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings)
+- [Highly available cross-premises and VNet-to-VNet connectivity](https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-highlyavailable)
+- [ExpressRoute connectivity models](https://docs.microsoft.com/en-us/azure/expressroute/expressroute-connectivity-models)
+- Connect a computer to a virtual network using P2S and RADIUS authentication: [PowerShell](https://docs.microsoft.com/en-us/azure/vpn-gateway/point-to-site-how-to-radius-ps)

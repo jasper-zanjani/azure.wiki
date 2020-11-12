@@ -1,28 +1,24 @@
 - [Notes](#notes)
+  - [Alias record sets](#alias-record-sets)
 - [Tasks](#tasks)
   - [DNS zone](#dns-zone)
     - [Create](#create)
-      - [PowerShell](#powershell)
-      - [Azure CLI](#azure-cli)
   - [DNS record](#dns-record)
     - [Create empty A record](#create-empty-a-record)
-      - [PowerShell](#powershell-1)
-      - [Azure CLI](#azure-cli-1)
     - [Create multiple records](#create-multiple-records)
-      - [PowerShell](#powershell-2)
-      - [Azure CLI](#azure-cli-2)
     - [Remove](#remove)
-      - [PowerSehll](#powersehll)
-      - [Azure CLI](#azure-cli-3)
     - [Read](#read)
-      - [PowerShell](#powershell-3)
-      - [Azure CLI](#azure-cli-4)
   - [Configure custom DNS settings](#configure-custom-dns-settings)
-      - [PowerShell](#powershell-4)
-      - [Azure CLI](#azure-cli-5)
+- [Sources](#sources)
 
 # Notes
 Azure DNS supports private zones, which provide name resolution for VMs on a VNet and between VNets without having to create a custom DNS solution.
+
+## Alias record sets
+Azure DNS alias records allow other Azure resources, such as public IPs or CDN endpoints, to be referenced from the DNS zone. This allows these records to be automatically updated or deleted when the underlying Azure resource is changed.
+
+- An **A alias record set** is a special type of record set that allows you to create an alternative name for a record set in your domain zone or for resources in your subscription.
+- A **CNAME alias record set** can only point to another CNAME record set
 
 # Tasks
 ## DNS zone
@@ -126,3 +122,5 @@ Set custom DNS servers on a NIC
 ```sh
 az network nic update --name VM1-NIC --resource-group ExamRefRG --dns-servers 8.8.8.8 8.8.4.4
 ```
+# Sources
+- [Azure DNS alias records overview](https://docs.microsoft.com/en-us/azure/dns/dns-alias)

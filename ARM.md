@@ -21,6 +21,8 @@ ARM templates are typically adapted from existing **Azure Quickstart** templates
 
 The **Custom Script Extension** is a way to run scripts on Azure VMs and represents one of the ways to automate configuration of new deployments. <sup>[?](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/5-add-a-resource?pivots=windows-cloud)</sup>
 
+If you explort a deployment to a template, only the resources deployed in that deployment will be templatized. In the case of a complex deployment that had several phases, the ultimate result of the deployment can be obtained by exporting the template from the resource group.
+
 ## Structure
 A template **must** have at least the following sections.
 - `$schema`

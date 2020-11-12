@@ -6,6 +6,7 @@
   - [Network security groups](#network-security-groups)
   - [Service endpoints](#service-endpoints)
   - [Bastion](#bastion)
+  - [IPv6](#ipv6)
 - [Tasks](#tasks)
     - [Create VNet](#create-vnet)
     - [Create peering](#create-peering)
@@ -30,7 +31,7 @@ Azure uses **Classless Inter-Domain Routing (CIDR)** notation when describing su
 Azure will reserve **5** IP addresses from each subnet IP range. First and last IP addresses in each subnet are reserved for network identification and broadcast. An additional three addresses at the start (bottom) of the range are reserved. This means the smallest possible subnet is `/29`, providing 3 addresses for use. For example, the first available IP address in range `192.168.1.0/24` is `192.168.1.4`.
 
 ## Peering
-**VNet peering** allows VMs in two separate virtual networks to communicate dir~ctly using their private IP addresses. It is not required for the peered networks to be in the same region (**Global VNet peering**), subscription, or tenan (Cross-tenant peering is possible via Azure CLI, PowerShell, or ARM templates, but **not** the Portal <sup>AZ-103: 306</sup>).
+**VNet peering** allows VMs in two separate virtual networks to communicate directly using their private IP addresses. It is not required for the peered networks to be in the same region (**Global VNet peering**), subscription, or tenant (Cross-tenant peering is possible via Azure CLI, PowerShell, or ARM templates, but **not** the Portal <sup>AZ-103: 306</sup>).
 - No gateways are required for peering, although each peering is one-way and not transitive (i.e. VNet A can be peered to both VNets B and C, allowing traffic to/from both. But without a peering directly between B and C they will not be able to communicate to each other.)
 - There is a maximum of 100 peering connections per VNet
 - Peerings **cannot be [moved](Resources#move-resources)** to another resource group or subscription, so they must be disabled before moving peered VNets.
@@ -68,6 +69,8 @@ Each rule has the following properties:
 - **Port range**; 
 - **Action**: allow or deny
 
+NSG flow logging ,which saves the 5-tuple of all packets, is available as a low-cost way to monitor traffic. Flow logs record all IP flows going in and out of an NSG and are collected per NSG rule. They are charged per GB of logs collected and include a free tier of 5 GB/month.
+
 ## Service endpoints
 **Service endpoints** facilitate restricting traffic from Azure services. **Service endpoint policies** allow restricting traffic to the granularity of individual Azure service instances.
 
@@ -76,7 +79,8 @@ Each rule has the following properties:
 - It is not deployed per VM, but once per VNet to its **own dedicated subnet**, at least /27 or larger
 - No public IP is necessary on the VM, the connection from Bastion to the VM is to the private IP. However, the Bastion itself does require a public IP.
 
-
+## IPv6
+IPv6 support is limited in Azure. IPv6 addresses are not added to VMs by default and  must be explicitly defined by adding an endpoint to each VM to be using it. Routing by IPv6 is also not supported, so load balancers have to be deployed.
 # Tasks
 ### Create VNet
 ```powershell
@@ -190,3 +194,4 @@ Exam objectives:
 
 - [Azure Virtual Network Overview](https://youtu.be/7rzawA--r20)
 - [Azure Bastion](https://docs.microsoft.com/en-us/azure/bastion/bastion-overview)
+- [Introduction to flow logging for NSGs](https://docs.microsoft.com/en-us/azure/network-watcher/network-watcher-nsg-flow-logging-overview)

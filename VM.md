@@ -5,6 +5,7 @@
   - [Load balancers](#load-balancers)
   - [Monitoring](#monitoring)
   - [Automation](#automation)
+  - [NIC](#nic)
 - [Tasks](#tasks)
   - [VM](#vm)
     - [Find Marketplace image](#find-marketplace-image)
@@ -89,6 +90,9 @@ Both boot and **guest OS** diagnostics can be enabled [on](#enable-on-deployment
 ## Automation
 Azure VMs have built-in extensions that enable configuration management. 2 most common extensions for configuration management:
 - Windows PowerShell **Desired State Configuration (DSC)** allows you to define the state of a VM using **PowerShell Desired State Configuration language** 
+
+## NIC
+A VM may have more than one **Network Interface Card (NIC)**, but they must belong to the same region as the VM itself. All NICs on a VM must also be attached to the same VNet.
 
 # Tasks
 ## VM
