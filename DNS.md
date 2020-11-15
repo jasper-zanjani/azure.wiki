@@ -14,6 +14,8 @@
 # Notes
 Azure DNS supports private zones, which provide name resolution for VMs on a VNet and between VNets without having to create a custom DNS solution.
 
+Time-to-live for DNS record sets is provided in seconds.
+
 ## Alias record sets
 Azure DNS alias records allow other Azure resources, such as public IPs or CDN endpoints, to be referenced from the DNS zone. This allows these records to be automatically updated or deleted when the underlying Azure resource is changed.
 

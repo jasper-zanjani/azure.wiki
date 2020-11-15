@@ -5,6 +5,7 @@
     - [Azure Linux VM Agent](#azure-linux-vm-agent)
   - [Containers](#containers)
   - [Reports](#reports)
+  - [Pre-Checks](#pre-checks)
 - [Tasks](#tasks)
     - [Create Recovery Services Vault](#create-recovery-services-vault)
     - [Enable MFA](#enable-mfa)
@@ -56,6 +57,12 @@ There appear to be resources that house items to be protected that can be [enume
 
 ## Reports
 Log Analytics workspaces must be located in the same region as the Recovery Services vault in order to store Backup reports.
+
+## Pre-Checks
+Azure Backup [pre-checks](https://azure.microsoft.com/en-us/blog/azure-vm-backup-pre-checks/) complete with various statuses that indicate potential problems
+- **Passed**: VM configuration is conducive for successful backups
+- **Warning**: Issues that **might** lead to backup failures
+- **Critical**: Issues that **will** lead to backup failures
 
 # Tasks
 ### Create Recovery Services Vault

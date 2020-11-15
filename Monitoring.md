@@ -12,9 +12,8 @@
     - [Diagnostics log collection in a Log Analytics workspace](#diagnostics-log-collection-in-a-log-analytics-workspace)
     - [Create an alert rule](#create-an-alert-rule)
     - [Create Log Analytics workspace](#create-log-analytics-workspace)
+- [Sources](#sources)
 
-- AZ-103: [<code>1.2</code>](AZ-103#12-analyze-resource-utilization-and-consumption "Analyze resource utilization and consumption")
-- AZ-104: [<code>5.1</code>](AZ-104#51-monitor-resources-by-using-azure-monitor "Monitor resources by using Azure Monitor")
 
 # Notes
 A robust monitoring strategy implementing proactive notifications helps to increase uptime and optimize performance. Azure offers **Azure Monitor** and **Azure Advisor**.
@@ -102,13 +101,15 @@ Alerts can have 3 states:
 A single action group can trigger multiple actions. Available types include: Email/SMS/Push/Voice, Azure Function, Logic App, Webhook, ITSM, and Automation Runbook
 - **IT Service Management Connector** up to 10 ITSM actions can be configured with an ITSM connection
   - Supported providers include ServiceNow, System Center Service Manager, Provance, and Cherwell :point_right: [Connect Azure to ITSM tools using ITSMC](https://docs.microsoft.com/en-us/azure/azure-monitor/platform/itsmc-overview)
-- Webhook :point_right: [Webhooks](https://docs.microsoft.com/azure/monitoring-and-diagnos-tics/insights-webhooks-alerts)
+- [Webhooks](https://docs.microsoft.com/azure/monitoring-and-diagnos-tics/insights-webhooks-alerts)
 - Runbook runs in Azure Automation Service [Runbooks](https://azure.microsoft.com/blog/automatically-remediate-azure-vm-alerts-with-automation-run-books/)
 
-## VMs
-Sources
-- [Azure Monitor for VMs](https://app.pluralsight.com/course-player?clipId=f281d048-7e2a-4312-9200-4665a12fd126)
+The maximum number of alert notifications per hour:
+- Email: 60
+- Voice: 12
+- SMS: 12
 
+## VMs
 ![](img/az-vm-insights.png)
 
 **Diagnostic settings**, conventionally, was the feature that would be enabled to allow Azure to collect metrics and logs from VMs, including **event logs** and performance counters.
@@ -177,3 +178,8 @@ Sources:
 ![](img/create-new-alert-rule-options.png)
 
 ### Create Log Analytics workspace
+# Sources
+- AZ-103: [<code>1.2</code>](AZ-103#12-analyze-resource-utilization-and-consumption "Analyze resource utilization and consumption")
+- AZ-104: [<code>5.1</code>](AZ-104#51-monitor-resources-by-using-azure-monitor "Monitor resources by using Azure Monitor")
+
+- [Azure Monitor for VMs](https://app.pluralsight.com/course-player?clipId=f281d048-7e2a-4312-9200-4665a12fd126)

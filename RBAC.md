@@ -79,6 +79,13 @@ Privilege | Property that defines allowed permissions | Property that defines de
 **Management** | `Actions` | `NotActions`
 **Data**  | `DataActions` | `NotDataActions`
 
+To allow only the permission to read network resources
+```json
+"Actions": [
+  "Microsoft.Network/*/read"
+]
+```
+
 #### Contributor
 ```json
 {
