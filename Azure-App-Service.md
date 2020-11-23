@@ -8,24 +8,18 @@
     - [Deploy image from ACR](#deploy-image-from-acr)
     - [Deploy from GitHub](#deploy-from-github)
     - [Create Front Door](#create-front-door)
+- [Sources](#sources)
 
 # Notes
 ![](img/az-app-service.png)
 
-Each App Service resource is associated with one of the following **service plans**, which define the amount of resources available.
+"Web app" is the legacy name for Azure **App Service**. An **App Service plan** determines the billablecompute resources available for the App Services applications managed by it. A plan acts as a container for multiple web applications sharing the same server farm ("workers"), and for this reason Windows and Linux apps can't be mixed in the same App Service plan.
+
+Pricing tiers:
 - **Free/Shared**: uses a shared infrastructure with minimal storage. No options for deploying different staged versions, routing of traffic, or backups
 - **Basic**: Dedicated compute for app, including avaiilability of SSL and manual scaling of app instance number.
 - **Standard**: Daily backups, automatic scaling of app instances, deployment slots, and user routing with Traffic Manager
 - **Premium**: more frequent backups, increased storage, and greater number of deployment slots and instance scaling options.
-
-App Service services:
-- Web Apps: Azure's **PaaS** product. 
-- Mobile Apps
-- API Apps
-- Function Apps
-- (previously) Logic Apps
-
-An **App Service Plan** serves as a container for other App Service compute resources, and works as a server farm. It defines the Azure region, number and size of VMs (workers), and pricing tier.
 
 ## WebJobs
 WebJobs is a feature of Azure App Service that enables you to run a program or script in the same instance as a web app, API app, or mobile app, at no additional cost and supported **only on Windows App Services**. There are two types:
@@ -33,10 +27,6 @@ WebJobs is a feature of Azure App Service that enables you to run a program or s
 - **Triggered** webjobs run only when triggered or on a schedule and on only a single instance of the linked web app selected by Azure.
 
 ## Front Door
-Sources: 
-- [What is Azure Front Door?](https://docs.microsoft.com/en-us/azure/frontdoor/front-door-overview)
-- Create a Front Door - [PowerShell](https://docs.microsoft.com/en-us/azure/frontdoor/quickstart-create-front-door-powershell)
-
 **Azure Front Door** works like [Azure Load Balancer](Azure-Load-Balancer) for web apps.
 
 # Tasks
@@ -46,9 +36,8 @@ Sources:
 az webapp list-runtimes --linux
 ```
 ### Create new Azure App Service plan
-Sources
-- [`New-AzAppServicePlan`](https://docs.microsoft.com/en-us/powershell/module/az.websites/new-azappserviceplan?view=azps-4.8.0)
-- [`az appservice plan create`](https://docs.microsoft.com/en-us/cli/azure/appservice/plan?view=azure-cli-latest#az_appservice_plan_create)
+
+
 ```powershell
 New-AzAppServicePlan -Name $n -ResourceGroupName $g -Location $l -Tier "Basic" -NumberofWorkers 2 -WorkerSize "Small"
 ```
@@ -64,7 +53,6 @@ az webapp create -n $n -g $g --plan $p
 ```
 ### Deploy image from [ACR](Azure-Container-Registry)
 Sources
-- [Tutorial: build and run a custom image in Azure App Service](https://docs.microsoft.com/en-us/azure/app-service/tutorial-custom-container?pivots=container-linux)
 ```sh
 az webapp create --name $n --resource-group $g --plan $p --deployment-container-image-name $registry.azurecr.io/$image:latest
 az webapp config appsettings set -n $n -g $g --settings "WEBSITES_PORT=8000"
@@ -83,9 +71,6 @@ az webapp config container set -n $n -g $g --docker-custom-image-name $registry.
 az webapp restart -n $n -g $g
 ```
 ### Deploy from GitHub
-Sources
-- [Create an App Service app with deployment from GitHub using Azure CLI](https://docs.microsoft.com/en-us/azure/app-service/scripts/cli-deploy-github?toc=/cli/azure/toc.json)
-- [Create a web app with continuous deployment from GitHub](https://docs.microsoft.com/en-us/azure/app-service/scripts/powershell-continuous-deployment-github?toc=/powershell/module/toc.json)
 ```sh
 #!/bin/bash
 
@@ -217,3 +202,13 @@ az network front-door create \
 --backend-address webappcontoso1.azurewebsites.net webappcontoso2.azurewebsites.net
 ```
 
+
+# Sources
+- [Tutorial: build and run a custom image in Azure App Service](https://docs.microsoft.com/en-us/azure/app-service/tutorial-custom-container?pivots=container-linux)
+- [Create an App Service app with deployment from GitHub using Azure CLI](https://docs.microsoft.com/en-us/azure/app-service/scripts/cli-deploy-github?toc=/cli/azure/toc.json)
+- [Create a web app with continuous deployment from GitHub](https://docs.microsoft.com/en-us/azure/app-service/scripts/powershell-continuous-deployment-github?toc=/powershell/module/toc.json)
+- [`New-AzAppServicePlan`](https://docs.microsoft.com/en-us/powershell/module/az.websites/new-azappserviceplan?view=azps-4.8.0)
+- [`New-AzWebApp`](https://docs.microsoft.com/en-us/powershell/module/az.websites/new-azwebapp?view=azps-4.8.0)
+- [`az appservice plan create`](https://docs.microsoft.com/en-us/cli/azure/appservice/plan?view=azure-cli-latest#az_appservice_plan_create)
+- [What is Azure Front Door?](https://docs.microsoft.com/en-us/azure/frontdoor/front-door-overview)
+- Create a Front Door - [PowerShell](https://docs.microsoft.com/en-us/azure/frontdoor/quickstart-create-front-door-powershell)

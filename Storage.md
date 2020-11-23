@@ -24,10 +24,9 @@
     - [Troubleshoot Azure File Sync](#troubleshoot-azure-file-sync)
     - [Monitoring using Log Analytics](#monitoring-using-log-analytics)
     - [Storage account endpoints](#storage-account-endpoints)
+- [Sources](#sources)
 
 # Notes
-- AZ-103: [<code>2.1</code>](AZ-103#21-create-and-configure-storage-accounts "Create and configure storage accounts") 
-- AZ-104: [<code>2.1</code>](AZ-104#21-manage-storage-accounts "Manage storage accounts")
 
 There are four **services** provided within each storage account:
 1. **Blobs** provides a highly scalable service for storing arbitrary data objects, such as text or binary data. There can be multiple **containers** within a storage account, and a container can have its own folder structure. There are three types of blob: **page**, **block**, and **append** blobs.
@@ -80,7 +79,7 @@ Custom domains can be used by implementing **CNAME** DNS records, which are used
 
 Storage account keys were implemented early in the history of Azure and grant full access to the entire storage account. However, it is considered an anti-pattern to distribute this key; a [SAS token](#sas-token) should be [generated](#create-sas-token) for every stored item to be distributed. 
 
-Because storage account keys provide write access, a storage account with a [`ReadOnly` resource lock](Locks) will not enumerate its storage account keys, and users with Read permission only will not be able to retrieve the keys either.
+Because storage account keys provide write access, a storage account with a [`ReadOnly` resource lock](Resources#locks) will not enumerate its storage account keys, and users with Read permission will not be able to retrieve the keys either.
 
 ### SAS token
 SAS tokens are generated from a storage account key; if the key is invalidated then so are all SAS tokens generated from it. The user delegation SAS token itself is meant to be **appended** to the end of the blob's URI.<sup>[CloudSkills](https://portal.cloudskills.io/products/azure-administrator-az-104-exam-prep-course/categories/2692678/posts/8980118 "Manage storage accounts"): 40:00</sup>
@@ -89,12 +88,9 @@ SAS tokens are generated from a storage account key; if the key is invalidated t
 ### Create storage account
 Click **Create a resouce**, then **Storage**, then **Storage account**. Choose a **globally** unique name for the account, containing lower-case characters and digits only.
 
-AZ-103: p. 107
 ```powershell
 New-AzStorageAccount -ResourceGroupName ExamRefRG -Name mystorage112300 -SkuName Standard_LRS -Location WestUS -Kind StorageV2 -AccessTier Hot
 ```
-
-AZ-103: p. 108
 ```sh
 az storage account create --name $accountName --resource-group $resourceGroup -location $location --sku $sku
 ```
@@ -111,7 +107,6 @@ Set-AzStorageAccount -ResourceGroupName $resourceGroup -Name $accountName -SkuNa
 1. Open storage account
 2. Open **Access keys** blade
 ### Renew storage account keys
-AZ-103 p. 114
 ```powershell
 New-AzStorageAccountKey
 ```
@@ -119,8 +114,6 @@ New-AzStorageAccountKey
 az storage account keys renew
 ```
 ### Create Azure Key Vault
-
-AZ-103 p. 115
 ```powershell
 New-AzKeyVault -VaultName $vaultName -ResourceGroupName $rgName -Location $location 
 $key = Add-AzKeyVaultKey -VaultName $vaultName -Name $keyName -Destination 'Software' 
@@ -153,7 +146,6 @@ Specify name of sync group in dialog after creating an Azure File Sync
 1. Register a server to the sync group by installing **Azure File Sync agent** on each server. When installing, you sign in with your subscription's credentials, then register the server by providing the Subscription, Resource Group, and Storage Sync Service names.
 2. Click **Add Server Endpoint**. This will display a dropdown of all servers with the agent installed and associated with the sync service.
 ### Upload blob
-AZ-103: p. 133
 ```sh
 az storage blob upload --container-name $containerName --account-name $accountName --account-key $accountKey --file $file --name $blobName
 ```
@@ -167,7 +159,6 @@ Download a blob from a container (AzCopy)
 AzCopy copy https://storageAccount.blob.core.windows.net/sourceContainer/path/to/blob?SASToken localFilePath
 ```
 
-AZ-103: p. 125
 ```powershell
 $blobCopyState = Start-AzStorageBlobCopy -SrcBlob $blobName -SrcContainer $srcContainer -Context $srcContext -DestContainer $destContainer -DestBlob $vhdName -DestContext $destContext
 $srcStorageKey = Get-AzStorageAccountKey -ResourceGroupName $sourceRGName -Name $srcStorageAccount
@@ -181,8 +172,6 @@ New-AzStorageContainer -Name $destContainer -Context $destContext
 # Make the copy
 $copiedBlob = Start-AzStorageBlobCopy -SrcBlob $blobName -SrcContainer $srcContainer -Context $srcContext -DestContainer $destContainer -DestBlob $blobName -DestContext $destContext
 ```
-
-AZ-103: p. 127
 ```sh
 az storage blob copy start --account-name $destStorageAccount --account-key $destStorageKey --destination-blob $blobName --source-account-name $srcStorageAccount --source-container $srcContainer --source-blob $blobName --source-account-key $srcStorageKey
 ```
@@ -198,7 +187,6 @@ $copiedBlob | Get-AzStorageBlobCopyState
 az storage blob show --account-name $destStorageAccount --account-key $destStorageKey --container-name $destContainer --name $blobName
 ```
 ### Create SAS token
-AZ-103: p. 117
 ```powershell
 $storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $accountName
 $context = New-AzStorageContext -StorageAccountName $accountName -StorageAccountKey $storageKey[0].Value
@@ -259,8 +247,7 @@ Access Activity Log data (Portal)
 
 ### Storage account endpoints
 #### Default network rule
-Sources
-- [Configure Azure Storage firewalls and virtual networks](https://docs.microsoft.com/en-us/azure/storage/common/storage-network-security)
+
 
 Display the status of the default NetworkRule for a storage account
 ```powershell
@@ -320,9 +307,6 @@ $subnet = Get-AzVirtualNetwork -ResourceGroupName $ng -Name $nn |
 Remove-AzStorageAccountNetworkRule -ResourceGroupName $sg -Name $sn -VirtualNetworkResourceId $subnet.Id
 ```
 #### Bypass network rules to allow access for Azure services like Event Hub and Recovery Services Vault
-Sources
-- [Configure Azure Storage firewalls and virtual networks](https://docs.microsoft.com/en-us/azure/storage/common/storage-network-security)
-
 Display exceptions for the storage account network rules
 ```powershell
 Get-AzStorageAccountNetworkRuleSet -ResourceGroupName $g -Name $n | Select-Object Bypass
@@ -337,3 +321,12 @@ Update-AzStorageAccountNetworkRuleSet -ResourceGroupName $g -Name $n -Bypass Azu
 ```sh
 az storage account update -g $g -n $n --bypass Logging Metrics AzureServices
 ```
+# Sources
+- AZ-103: [<code>2.1</code>](AZ-103#21-create-and-configure-storage-accounts "Create and configure storage accounts") 
+- AZ-104: [<code>2.1</code>](AZ-104#21-manage-storage-accounts "Manage storage accounts")
+
+
+- [Configure Azure Storage firewalls and virtual networks](https://docs.microsoft.com/en-us/azure/storage/common/storage-network-security)
+- AZ-103: p. 107, 114, 127
+- 
+- [Configure Azure Storage firewalls and virtual networks](https://docs.microsoft.com/en-us/azure/storage/common/storage-network-security)

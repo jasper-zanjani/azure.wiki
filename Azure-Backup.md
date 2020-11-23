@@ -17,9 +17,6 @@
     - [List containers](#list-containers)
 - [Sources](#sources)
 
-- AZ-103: [<code>2.4</code>](AZ-103#24-implement-azure-backup "Implement Azure Backup")
-- AZ-104: [<code>5.2</code>](AZ-104#52-implement-backup-and-recovery "Implement backup and recovery")
-
 # Notes
 A **Recovery Services Vault** is a resource used to centrally manage backing up and recovering Azure resources, and the centerpiece of any backup strategy.
 - A **Backup  protection policy** defines how a backup plan is implemented. These are most easily created through the Portal.
@@ -50,7 +47,7 @@ VM Agent supports the **VMSnapshot** extension, which is added when backups are 
 When installed, the `Get-AzVM` command exposes a `ProvisionVMAgent` property with a boolean value under `OSProfile.WindowsConfiguration`.
 
 ### Azure Linux VM Agent
-The **Microsoft Azure Linux Agent (waagent)** manage VM interaction with the Azure Fabric Controller on Linux VMs. <sup>[MS Docs](https://docs.microsoft.com/en-us/azure/virtual-machines/extensions/agent-linux "Understanding and using the Azure Linux Agent")</sup>
+The **Microsoft Azure Linux Agent (waagent)** manage VM interaction with the Azure Fabric Controller on Linux VMs. <sup>[MS Docs]()</sup>
 
 ## Containers
 There appear to be resources that house items to be protected that can be [enumerated](#list-containers).
@@ -85,8 +82,6 @@ Enable multi-factor authentication for the Recovery services vault by going to t
 
 ### Recover files
 Sources:
-- [Restore files from VM](https://docs.microsoft.com/en-us/azure/backup/backup-azure-restore-files-from-vm)
-
 ![](img/az-vm-backup.png)
 ![](img/az-vm-backup-recovery.png)
 ![](img/file-recovery-blade.png)
@@ -106,7 +101,6 @@ A Log Analytics workspace must exist.
 
 ### Define new backup protection policy
 Sources:
-- [`New-AzRecoveryServicesBackupProtectionPolicy`](https://docs.microsoft.com/en-us/powershell/module/az.recoveryservices/new-azrecoveryservicesbackupprotectionpolicy?view=azps-4.8.0)
 ```powershell
 $SchPol = Get-AzRecoveryServicesBackupSchedulePolicyObject -WorkloadType "AzureVM" 
 $SchPol.ScheduleRunTimes.Clear()
@@ -117,9 +111,6 @@ $RetPol.DailySchedule.DurationCountInDays = 365
 New-AzRecoveryServicesBackupProtectionPolicy -Name "NewPolicy" -WorkloadType AzureVM -RetentionPolicy $RetPol -SchedulePolicy $SchPol
 ```
 ### Enable VM backup
-Sources:
-- [Back up a VM - CLI](https://docs.microsoft.com/en-us/azure/backup/quick-backup-vm-cli)
-- [Back up a VM - PowerShell](https://docs.microsoft.com/en-us/azure/backup/quick-backup-vm-powershell)
 
 ```powershell
 $policy = Get-AzRecoveryServicesBackupProtectionPolicy -Name "DefaultPolicy"
@@ -134,8 +125,7 @@ az backup vault backup-properties set -n $v -g $g --backup-storage-redundancy "L
 ```
 ### Initiate backup
 Sources:
-- [Back up a VM - CLI](https://docs.microsoft.com/en-us/azure/backup/quick-backup-vm-cli)
-- [Back up a VM - PowerShell](https://docs.microsoft.com/en-us/azure/backup/quick-backup-vm-powershell)
+
 ```powershell
 $backupcontainer = Get-AzRecoveryServicesBackupContainer `
     -ContainerType "AzureVM" `
@@ -155,10 +145,6 @@ az backup protection backup-now -g myResourceGroup -n myRecoveryServicesVault --
   --backup-management-type AzureIaasVM
 ```
 ### List containers
-Sources:
-- [`Get-AzRecoveryServicesBackupContainer`](https://docs.microsoft.com/en-us/powershell/module/az.recoveryservices/get-azrecoveryservicesbackupcontainer?view=azps-4.8.0)
-- [`az backup container list`](https://docs.microsoft.com/en-us/cli/azure/backup/container?view=azure-cli-latest#az_backup_container_list)
-
 `-BackupManagementType` accepts the following values
 - `AzureVM`
 - `MARS`
@@ -190,6 +176,14 @@ Preserve only the "name" attribute of the first item, which itself is a semicolo
 az backup container list -g $g -v $v --backup-management-type AzureIaasVM --query [0].name
 ```
 # Sources
-Sources
+- AZ-103: [<code>2.4</code>](AZ-103#24-implement-azure-backup "Implement Azure Backup")
+- AZ-104: [<code>5.2</code>](AZ-104#52-implement-backup-and-recovery "Implement backup and recovery")
+
 - [Azure Backup architecture and components](https://docs.microsoft.com/en-us/azure/backup/backup-architecture)
 - [Azure Virtual Machine Agent overview](https://docs.microsoft.com/en-us/azure/virtual-machines/extensions/agent-windows)
+- [Understanding and using the Azure Linux Agent](https://docs.microsoft.com/en-us/azure/virtual-machines/extensions/agent-linux)
+- [Restore files from VM](https://docs.microsoft.com/en-us/azure/backup/backup-azure-restore-files-from-vm)
+- Back up a VM - [Azure CLI](https://docs.microsoft.com/en-us/azure/backup/quick-backup-vm-cli), [PowerShell](https://docs.microsoft.com/en-us/azure/backup/quick-backup-vm-powershell)
+- [`Get-AzRecoveryServicesBackupContainer`](https://docs.microsoft.com/en-us/powershell/module/az.recoveryservices/get-azrecoveryservicesbackupcontainer?view=azps-4.8.0)
+- [`New-AzRecoveryServicesBackupProtectionPolicy`](https://docs.microsoft.com/en-us/powershell/module/az.recoveryservices/new-azrecoveryservicesbackupprotectionpolicy?view=azps-4.8.0)
+- [`az backup container list`](https://docs.microsoft.com/en-us/cli/azure/backup/container?view=azure-cli-latest#az_backup_container_list)

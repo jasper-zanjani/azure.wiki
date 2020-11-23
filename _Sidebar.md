@@ -1,8 +1,8 @@
 [ARM]: ARM "Service that manages and deploys resources in an Azure subscription, providing consistent capabilities and results across various such as the Portal, PowerShell, Azure CLI, REST APIs, and client SDKs"
 
 ## Exams
-- [AZ-103](AZ-103)
-- [AZ-104](AZ-104)
+- [AZ-204](AZ-204)
+- [AZ-104](AZ-104) ([AZ-103](AZ-103))
 
 ## Topics
 - [Access and permissions](Access)

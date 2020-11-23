@@ -4,7 +4,8 @@
   - [Outbound connections](#outbound-connections)
   - [Floating IP](#floating-ip)
 - [Tasks](#tasks)
-    - [Create an Azure load balancer](#create-an-azure-load-balancer)
+    - [Create public load balancer](#create-public-load-balancer)
+    - [Create internal load balancer](#create-internal-load-balancer)
     - [Add to backend address pool](#add-to-backend-address-pool)
     - [Configure TCP reset](#configure-tcp-reset)
     - [Specify affinity](#specify-affinity)
@@ -23,7 +24,7 @@ Sources:
 - **Load Balancer Rule** defines how a frontend address and port is mapped to the destination port and address on the backend
 
 Load Balancers are available in **Basic** and **Standard** SKUs.
-- Standard load balancers, if using a Public frontend, require a Standard Public IP. Standard Public IPs do not allow any inbound communication by default and must have network security rules configured. Only Standard Health Probes support HTTPS.
+- Standard load balancers **require a Standard Public IP** unless they are intended for internal use only. Standard Public IPs do not allow any inbound communication by default and must have network security rules configured. Only Standard Health Probes support HTTPS.
 - Basic backend SKUs must be comprised of either a single VM, VMs in the same availability set, or a VM scale set. Basic 
 
 By default, Azure Load Balancer is set to timeout idle TCP connections after 4 minutes, but this can be [configured](#configure-tcp-reset).
@@ -51,15 +52,20 @@ Floating IP is Azure's term for **Direct Server Return (DSR)**, which refers to 
 
 Technically, Azure Load Balancer always operates in a DSR flow topology even if Floating IP is not enabled, using the VMs' own IP addresses. When enabled, Floating IP changes the IP address mapping to the Frontend IP address of the load balancer.
 # Tasks
-### Create an Azure load balancer
-Creating a load balancer in PowerShell requires defining objects for frontend IP, backend address pool, health probe, and a load balancing rule, which are all passed into the `New-AzLoadBalancer` command as objects.
+Creating a load balancer in PowerShell requires defining objects which are all passed to `New-AzLoadBalancer` as objects:
+- Frontend IP 
+  - Public Ip Address resource (if public)
+  - Private IP address specified as a string (if internal)
+- Backend address pool
+- Health probe
+- Load balancing rule
 
 By contrast, in Azure CLI, the load balancer can be defined first with `az network lb create` before adding a probe and rule, passing the name of the load balancer to `--lb-name`.
-
+### Create public load balancer
 ```powershell
 $publicIP = New-AzPublicIpAddress -Name ExamRefLB-IP -ResourceGroupName $rgNAme -Location $location -AllocationMethod Static 
-$frontendIP = New-AzLoadBalancerFrontendIpConfig -Name ExamRefFrontEnd -PublicIpAddress $publicIP
-$beAddressPool = New-AzLoadBalancerBackendAddressPoolConfig -Name ExamRefBackEndPool
+$frontendIP = New-AzLoadBalancerFrontendIpConfig -Name frontend -PublicIpAddress $publicIP
+$beAddressPool = New-AzLoadBalancerBackendAddressPoolConfig -Name backend
 $healthProbe = New-AzLoadBalancerProbeConfig -Name -RequestPath '/' -Protocol http -Port 80
 
 $lbrule = New-AzLoadBalancerRuleConfig -Name -FrontendIpConfiguration $frontendIP -BackendAddressPool $beAddressPool -Probe $healthProbe -Protocol Tcp -FrontendPort 80 -BackendPort 80
@@ -68,10 +74,15 @@ $lb = New-AzLoadBalancer -ResourceGroupName -Name -Location -FrontendIpConfigura
 
 ```sh
 az network public-ip create --name ExamRefLB-IP --resource-group ExamRefRG --location --allocation-method Static
-az network lb create --name ExamRefLB --resource-group ExamRefRG --location --backend-pool-name ExamRefBackEndPool --frontend-ip-name ExamRefFrontEnd --public-ip-address ExamRefLB-IP
+az network lb create --name ExamRefLB --resource-group ExamRefRG --location --backend-pool-name backend --frontend-ip-name frontend --public-ip-address ExamRefLB-IP
 az network lb probe create --resource-group ExamRefRG --name HealthProbe --lb-name ExamRefLB --protocol http --port 80 --path / --interval 5 --threshold 
 
-az network lb rule create --name ExamRefRule --lb-name ExamRefLB --resource-group ExamRefRG --protocol Tcp --frontend-port 80 --backend-port 80 --frontend-ip-name ExamRefFrontEnd --backend-pool-name ExamRefBackEndPool --probe-name HealthProbe
+az network lb rule create --name ExamRefRule --lb-name ExamRefLB --resource-group ExamRefRG --protocol Tcp --frontend-port 80 --backend-port 80 --frontend-ip-name ExamRefFrontEnd --backend-pool-name backend --probe-name HealthProbe
+```
+### Create internal load balancer
+```powershell
+$ip = "10.0.0.20"
+$frontendIP = New-AzLoadBalancerFrontendIpConfig -Name frontend -PrivateIpAddress $ip
 ```
 ### Add to backend address pool
 The process in PowerShell, counterintuitively, is actually to modify the VM's NIC to add a reference to the backend pool. <sup>AZ-103: p. 365</sup>
