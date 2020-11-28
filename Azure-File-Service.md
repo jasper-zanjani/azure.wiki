@@ -51,7 +51,7 @@ $storageSync = New-AzStorageSyncService -ResourceGroupName $g -Name $storageSync
 ```
 Create Azure File Share
 ```powershell
-$storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageAccount 
+$storageKey = Get-AzStorageAccountKey -ResourceGroupName $g -Name $storageAccount 
 $context = New-AzStorageContext -StorageAccountName $storageAccount -StorageAccountKey $storageKey.Value[0]
 
 New-AzStorageShare -Name $shareName -Context $context
@@ -89,7 +89,7 @@ cmdkey /add:storageAccountName.file.core.windows.net /user:AZURE\storageAccountN
 ```
 
 ```powershell
-$storageKey = (Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageNAme).Value[0]
+$storageKey = (Get-AzStorageAccountKey -ResourceGroupName $g -Name $storageNAme).Value[0]
 $acctKey = ConvertTo-SecureString -String $storageKey -AsPlainText -Force
 $credential = New-Object System.Management.Automation.PSCredential -ArgumentList "Azure\$storageName", $acctKey
 New-PSDrive -Name "Z" -PSProvider FileSystem -Root "\\$storageName.file.core.windows.net\$shareName" -Credential $credential

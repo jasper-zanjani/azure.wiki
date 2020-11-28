@@ -1,12 +1,10 @@
-- [Azure Data Explorer](#azure-data-explorer)
-- [Kusto Query Language](#kusto-query-language)
+- [Notes](#notes)
   - [Syntax](#syntax)
     - [where](#where)
     - [project](#project)
-    - [take](#take)
-    - [count](#count)
     - [case](#case)
   - [Examples](#examples)
+    - [SecurityEvent](#securityevent)
     - [Movies](#movies)
 - [Tasks](#tasks)
     - [Create cluster](#create-cluster)
@@ -16,30 +14,32 @@
     - [Dates](#dates)
     - [Dynamically calculated columns](#dynamically-calculated-columns)
     - [Export data](#export-data)
+- [Sources](#sources)
 
-Kusto is used in several services:
-- [Log Analytics](Monitoring#log-analytics)
-- [Application Insights](Monitoring#application-insights)
-- Sentinel
+Kusto 
+
+# Notes
+**Kusto** is a case-sensitive query language used in several services:
 - [Azure Data Explorer](#azure-data-explorer)
+- [Log Analytics](Monitoring#log-analytics)
+- [Sentinel](Azure-Sentinel)
+- [Application Insights](Monitoring#application-insights)
+- Microsoft Defender ATP
 
-# Azure Data Explorer
 **Azure Data Explorer (ADX)** has two architectural elements
 - **Data Management**
 - **Engine**
 
 ADX does not hold large tables in a single table, rather it automatically shards them into **Extents**
 
-# Kusto Query Language
-- :point_right: [Azure Data Explorer documentation](https://docs.microsoft.com/en-us/azure/data-explorer/)
-- :point_right: [How to start with Microsoft Azure Data Explorer](https://app.pluralsight.com/courses/2413d815-291e-4af4-a048-566402102229/table-of-contents)
-- :point_right: [KQL quick reference](https://docs.microsoft.com/en-us/azure/data-explorer/kql-quick-reference)
-- :point_right: [SQL to Kusto cheat sheet](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/sqlcheatsheet)
-- :point_right: [Kusto.Explorer](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/tools/kusto-explorer)
-
-Kusto is a case-sensitive query language used with Azure Log Analytics and Azure Data Explorer. In Kusto documentation, "`T`" is a placeholder for a table.
 
 ## Syntax
+In Kusto documentation `T` typically refers to the Table being queried, i.e.
+```kql
+T
+| where Predicate
+```
+
 ### where
 `<>` is equivalent to `!=`
 ```
@@ -58,12 +58,7 @@ T
     C=strcat("-",tostring(C)), // Calculate a new column C from the old C
     B=2*B                      // Calculate a new column B from the old B
 ```
-### take
-:point_right: [take](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/takeoperator)
-### count
-:point_right: [count](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/countoperator)
 
-Shorthand for `summarize count()`
 ### case
 ```
 StormEvents
@@ -75,6 +70,31 @@ StormEvents
 ```
 
 ## Examples
+### SecurityEvent
+The SecurityEvent table provided as part of the Log Analytics workspace trainig dataset contains event viewer logs typical of what a security analyst would analyze, with the following columns:
+- TimeGenerated
+- Account
+- AccountType (Machine or User)
+- Computer
+- EventSourceName
+- Channel
+- CommandLine
+
+Find logons, producing number of logins per Computer for computers with names beginning with "App"
+```kql
+SecurityEvent
+| where TimeGenerated between (ago(14d)..ago(7d))
+| where EventID == 4624
+| where Computer startswith "App"
+| summarize count() by Computer
+```
+
+```kql
+SecurityEvent
+| where EventID == 4688
+| summarize count() by CommandLine, Computer
+```
+
 ### Movies
 id    | title               | director        | year | length_minutes
 :---  | :---                | :---            | :--- | :---
@@ -208,3 +228,11 @@ StormEvents
 ```
 .export async to sql ['dbo.StormEventTypeTable']
 ```
+# Sources
+- [Azure Data Explorer documentation](https://docs.microsoft.com/en-us/azure/data-explorer/)
+- [How to start with Microsoft Azure Data Explorer](https://app.pluralsight.com/courses/2413d815-291e-4af4-a048-566402102229/table-of-contents)
+- [KQL quick reference](https://docs.microsoft.com/en-us/azure/data-explorer/kql-quick-reference)
+- [SQL to Kusto cheat sheet](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/sqlcheatsheet)
+- [Kusto.Explorer](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/tools/kusto-explorer)
+- **Azure Sentinel webinar** parts 1, [2](https://www.youtube.com/watch?v=YKD_OFLMpf8&t=883s), 3
+- KQL syntax: [`count`](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/countoperator), [`take`](https://docs.microsoft.com/en-us/azure/data-explorer/kusto/query/takeoperator)

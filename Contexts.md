@@ -10,6 +10,6 @@ Get-AzRecoveryServicesVault -Name $v | Set-AzRecoveryServicesVaultContext
 ```
 ### Storage
 ```powershell
-$storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $accountName
+$storageKey = Get-AzStorageAccountKey -ResourceGroupName $g -Name $accountName
 $context = New-AzStorageContext -StorageAccountName $accountName -StorageAccountKey $storageKey[0].Value
 ```

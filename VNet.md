@@ -78,6 +78,7 @@ NSG flow logging ,which saves the 5-tuple of all packets, is available as a low-
 **Azure Bastion** is a PaaS service deployed within a VNet that allows connectivity to a VM from the Portal. Once deployed in a VNet, RDP/SSH is available to all VMs in that VNet. This session is streamed to your local device over an HTMLS session using the browser.
 - It is not deployed per VM, but once per VNet to its **own dedicated subnet**, at least /27 or larger
 - No public IP is necessary on the VM, the connection from Bastion to the VM is to the private IP. However, the Bastion itself does require a public IP.
+- Bastion can now span peered VNets
 
 ## IPv6
 IPv6 support is limited in Azure. IPv6 addresses are not added to VMs by default and  must be explicitly defined by adding an endpoint to each VM to be using it. Routing by IPv6 is also not supported, so load balancers have to be deployed.
@@ -90,9 +91,6 @@ $vnet = New-AzVirtualNetwork -Name "vnet" -ResourceGroupName "RG" -Location "Eas
 ```
 ### Create peering
 ```powershell
-$vnet1 = Get-AzVirtualNetwork -ResourceGroupName ExamRefRG -Name VNet1
-$vnet2 = Get-AzVirtualNetwork -ResourceGroupName ExamRefRG -Name VNet2
-
 Add-AzVirtualNetworkPeering -Name 'VNet2-to-VNet1' -VirtualNetwork $vnet2 -RemoteVirtualNetworkId $vnet1.Id
 Add-AzVirtualNetworkPeering -Name 'VNet1-to-VNet2' -VirtualNetwork $vnet1 -RemoteVirtualNetworkId $vnet2.Id
 ```
@@ -171,10 +169,6 @@ Get-AzEffectiveNetworkSecurityGroup -NetworkInterfaceName examref-vm1638 -Resour
 az network nic list-effective-nsg --name examref-vm1638 --resource-group ExamRefRG
 ```
 ### Create Bastion
-Sources:
-- [PowerShell](https://docs.microsoft.com/en-us/azure/bastion/bastion-create-host-powershell) [`New-AzBastion`](https://docs.microsoft.com/en-us/powershell/module/az.network/new-azbastion?view=azps-5.0.0)
-- [Azure CLI](https://docs.microsoft.com/en-us/azure/bastion/create-host-cli) [`az network bastion create`](https://docs.microsoft.com/en-us/cli/azure/network/bastion?view=azure-cli-latest#az_network_bastion_create)
-
 Connecting to a VM requires at least Reader role privileges on the VM, its NIC, and on the Bastion itself.
 ```powershell
 New-AzBastion -ResourceGroupName $g -Name $n -PublicIpAddress $pip -VirtualNetwork $vnet
@@ -195,3 +189,4 @@ Exam objectives:
 - [Azure Virtual Network Overview](https://youtu.be/7rzawA--r20)
 - [Azure Bastion](https://docs.microsoft.com/en-us/azure/bastion/bastion-overview)
 - [Introduction to flow logging for NSGs](https://docs.microsoft.com/en-us/azure/network-watcher/network-watcher-nsg-flow-logging-overview)
+- Create Bastion: [PowerShell](https://docs.microsoft.com/en-us/azure/bastion/bastion-create-host-powershell) [`New-AzBastion`](https://docs.microsoft.com/en-us/powershell/module/az.network/new-azbastion?view=azps-5.0.0), [Azure CLI](https://docs.microsoft.com/en-us/azure/bastion/create-host-cli) [`az network bastion create`](https://docs.microsoft.com/en-us/cli/azure/network/bastion?view=azure-cli-latest#az_network_bastion_create)

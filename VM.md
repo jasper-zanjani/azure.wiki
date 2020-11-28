@@ -7,14 +7,15 @@
   - [Automation](#automation)
   - [NIC](#nic)
 - [Tasks](#tasks)
-  - [VM](#vm)
     - [Find Marketplace image](#find-marketplace-image)
+    - [Deploy from image](#deploy-from-image)
     - [Access](#access)
+    - [RDP](#rdp)
     - [Backup](#backup)
-    - [Create from image](#create-from-image)
-    - [Resize](#resize)
-    - [List](#list)
+    - [SSH](#ssh)
+    - [Resize VM](#resize-vm)
     - [Windows Server Core](#windows-server-core)
+      - [Azure PowerShell](#azure-powershell)
     - [Display status](#display-status)
     - [Add NIC](#add-nic)
     - [Redeploy](#redeploy)
@@ -39,11 +40,14 @@
   - [Custom script extension](#custom-script-extension)
   - [Create availability set](#create-availability-set)
     - [Invoke a command on a VM](#invoke-a-command-on-a-vm)
+    - [Dedicated host](#dedicated-host)
 
 # Notes
 **Virtual Machines** represent Azure's **IaaS** product.
 
-A **host group** has to be created and placed in a resource group and associated with a location and availability zone and assigned a fault domain. A host then has to be created, a size specified, and associated with a host group. Any VM intended to run on the host has to be created in the same location and availability zone and associated with the host in the **Advanced** tab.
+A **dedicated host group** has to be [created](#dedicated-host) and placed in a resource group and associated with a location and availability zone and assigned a fault domain. A host then has to be created, a size specified, and associated with a host group. Any VM intended to run on the host has to be created in the same location and availability zone and associated with the host in the **Advanced** tab.
+
+Azure **spot instances** are available at deep discounts.
 
 [Backups](Azure-Backup) are integrated into Portal and clickable from the VM blade. You have to specify a **Recovery Services vault** and a **Backup policy**. The policy can specify frequency of backups, and other settings. Using Backup service costs $10 per VM plus the cost of used storage.
 
@@ -56,12 +60,10 @@ VM image types
 - **Managed** images (recommended), which remove the dependency of the VM to the image, at least within the same region. Copying a VM to another region still requires the managed image to be copied first.
 - **Unmanaged** images, which required the VM to be created in the same storage account as that of the image. VM copies required the image to be copies first.
 
-VM images are captured from an existing VM that has been **generalized** (prepared), removing unique settings (hostname, security IDs, personal information, user accounts, domain join information, etc) but not customizations (software installations, patches, additional files, folders), in one of two ways:
-- **sysprep.exe**
-- **Microsoft Azure Linux Agent (waagent)**
+VM images are captured from an existing VM that has been **generalized** (prepared), removing unique settings (hostname, security IDs, personal information, user accounts, domain join information, etc) but not customizations (software installations, patches, additional files, folders), using `sysprep.exe` for Windows machines or Microsoft Azure Linux Agent (`waagent`) for Linux machines.
 
 ## Storage
-3 types of disks avialable to Virtual Machines:
+3 types of disks available to Virtual Machines:
 - Operating System Disk (OS Disk)
 - Temporary Disk
 - Data Disk
@@ -95,7 +97,6 @@ Azure VMs have built-in extensions that enable configuration management. 2 most 
 A VM may have more than one **Network Interface Card (NIC)**, but they must belong to the same region as the VM itself. All NICs on a VM must also be attached to the same VNet.
 
 # Tasks
-## VM
 ### Find Marketplace image
 Produce the publisher (e.g. "MicrosoftWindowsServer") from Location
 ```powershell
@@ -113,13 +114,31 @@ Requires PublisherName, Offer, Location, Skus, and Version (`-Version *` will pr
 ```powershell
 Get-AzVMImage 
 ```
+### Deploy from image
+Specify a managed image for use in a new virtual machine (PowerShell)
+```powershell
+$image = Get-AzImage -ImageName $imageName -ResourceGroupName $g
+$vmConfig = Set-AzVMSourceImage -VM $vmConfig -Id $image.Id
+```
+Specify a legacy unmanaged image for use in a new virtual machine (PowerShell)
+```powershell
+$osDiskUri = "https://examrefstorage.blob.core.windows.net/vhd/os-disk"
+$imageUri = "https://examrefstorage.blob.core.windows.net/images/legacy-image.vhd"
+$vm = Set-AzVMOSDisk -VM $vm -Name $osDiskName -VhdUri $osDiskUri -CreateOption fromImage -SourceImageUri $imageUri -Windows
+```
+Specify a managed image for use in a new virtual machine (Azure CLI)
+```sh
+az vm create -g $g -n $vmName --image $imageName
+```
+Specify a legacy unmanaged image for use in a new virtual machine (Azure CLI)
+```sh
+az vm create --resource-group $g --name $vmName --image $osDiskUri --generate-ssh-keys
+```
+
 ### Access
-#### Remote PowerShell
 ```powershell
 Enable-PSRemoting
-```
-If a network connection is Public, this command will not work
-```powershell
+# If a network connection is Public, this command will not work
 Enable-PSRemoting -SkipNetworkProfileCheck -Force
 ```
 The remote computer must also have WinRM up and running. Azure can enable PowerShell on the target machine
@@ -140,12 +159,10 @@ Enter-PSSession -ComputerName 123.47.78.90 -Credential $cred
 etsn 123.45.67.89 -Credential (Get-Credential)
 ```
 
-#### Invoking a command on a VM
 ```powershell
 Invoke-AzVMRunCommand -ResourceGroupName RG -VMName VM -CommandId 'RunPowerShellScript' -ScriptPath C:\injectedscript.ps1
 ```
-#### Firewall
-Ports 5985 and 5986 are used for **WinRM**
+Open firewall ports 5985 and 5986 which are used for WinRM
 ```powershell
 New-NetFirewallRule -DisplayName "WinRMHTTP" -Direction Inbound -LocalPort 5985 -Protocol TCP -Action Allow
 New-NetFirewallRule -DisplayName "WinRMHTTPS" -Direction Inbound -LocalPort 5986 -Protocol TCP -Action Allow
@@ -154,73 +171,37 @@ New-NetFirewallRule -DisplayName "WinRMHTTPS" -Direction Inbound -LocalPort 5986
 netsh advfirewall firewall add rule name=WinRMHTTP dir=in action=allow protocol=TCP localport=5985
 netsh advfirewall firewall add rule name=WinRMHTTPS dir=in action=allow protocol=TCP localport=5986
 ```
-#### RDP
+### RDP
 
 Saving the .rdp file for later use
 ```powershell
-$rgName = "ExamRefRG"
+$g = "ExamRefRG"
 $vmName = "ExamRefVM"
 $Path = "C:\path\to\ExamRefVM.rdp"
 
-Get-AzRemoteDesktopFile -ResourceGroupName $rgName -Name $vmName -LocalPath $path
+Get-AzRemoteDesktopFile -ResourceGroupName $g -Name $vmName -LocalPath $path
 ```
 ### Backup
 ```powershell
 $t = Get-AzRecoveryServicesVault -Name t1
 Set-AzRecoveryServicesBackupProperties -Vault $t -BackupStorageRedundancy GeoRedundant 
 ```
-### Create from image
-Specify a managed image for use in a new virtual machine (PowerShell)
-```powershell
-$image = Get-AzImage -ImageName $imageName -ResourceGroupName $rgName
-$vmConfig = Set-AzVMSourceImage -VM $vmConfig -Id $image.Id
-```
-Specify a legacy unmanaged image for use in a new virtual machine (PowerShell)
-```powershell
-$osDiskUri = "https://examrefstorage.blob.core.windows.net/vhd/os-disk"
-$imageUri = "https://examrefstorage.blob.core.windows.net/images/legacy-image.vhd"
-$vm = Set-AzVMOSDisk -VM $vm -Name $osDiskName -VhdUri $osDiskUri -CreateOption fromImage -SourceImageUri $imageUri -Windows
-```
-Specify a managed image for use in a new virtual machine (Azure CLI)
-```sh
-az vm create -g $rgName -n $vmName --image $imageName
-```
-Specify a legacy unmanaged image for use in a new virtual machine (Azure CLI)
-```sh
-az vm create --resource-group $rgName --name $vmName --image $osDiskUri --generate-ssh-keys
-```
-#### SSH
-:point_right: [`Add-AzVMSSHPublicKey`](https://docs.microsoft.com/en-us/powershell/module/az.compute/add-azvmsshpublickey?view=azps-4.8.0)
+### SSH
 ```powershell
 $VirtualMachine = Get-AzVM -ResourceGroupName "ResourceGroup11" -Name "VirtualMachine07"
-$VirtualMachine = Add-AzVMSshPublicKey -VM $VirtualMachine -KeyData "MIIDszCCApugAwIBAgIJALBV9YJCF/tAMA0GCSq12Ib3DQEB21QUAMEUxCzAJBgNV" -Path "/home/admin/.ssh/authorized_keys"
+Add-AzVMSshPublicKey -VM $VirtualMachine -KeyData "MIIDszCCApugAwIBAgIJALBV9YJCF/tAMA0GCSq12Ib3DQEB21QUAMEUxCzAJBgNV" -Path "/home/admin/.ssh/authorized_keys"
 ```
-### Resize
+### Resize VM
 ```powershell
-$rgName = "ExamRefRG"
-$vmName = "Web1"
-$size = "Standard_DS2_V2"
-
-Get-AzVMSize -Location $location
-```
-```powershell
-$vm = Get-AzVM -ResourceGroupName $rgName -VMName $vmNAme
+$vm = Get-AzVM -ResourceGroupName $g -VMName $n
 $vm.HardwareProfile.VMSize = "Standard_DS2_V2"
-Update-AzVM -VM $vm -ResourceGroupName $rgName
+Update-AzVM -VM $vm -ResourceGroupName $g
 ```
 ```sh
-az vm list-vm-resize-options --resource-group $rgName --name $vmName --output table
-az vm resize --resource-group $rgName --name $vmName --size Standard_DS3_v2
+az vm list-vm-resize-options --resource-group $g --name $vmName --output table
+az vm resize --resource-group $g --name $vmName --size Standard_DS3_v2
 ```
-### List
-See which VMs are running
-```sh
-az vm list --resource-group $RESOURCEGROUP --output table
-```
-Display just one
-```sh
-az vm show -g $g -n $n --query id
-```
+
 ### Windows Server Core
 #### Azure PowerShell
 Simply:
@@ -263,30 +244,13 @@ az vm extension set --resource-group $RESOURCEGROUP --vm-name SimpleWinVM --name
 
 ### Add NIC
 ```powershell
-$vnetNAme = "ExamRefVNET"
-$subnetName = "Subnet-1"
-$rgName = "ExamRefRG"
-$vmName = "ExamRefVM"
-$nicName = "newnic"
-
-Stop-AzVM -Name $vmName -ResourceGroupName $rgName
-$vm = Get-AzVm -Name ExamRefVM -ResourceGroupName $rgName
-$myVnet = Get-AzVirtualNetwork -ResourceGroupName $rgName -Name $vnetName
-$backend = $myVnet.Subnets |? { $_.Name -eq $subnetName }
-$newNic = New-AzNetworkInterface -ResourceGroupName $rgName -Name $nicName -Location $location -SubnetId $newNic.Id
-$nicId = (Get-AzNetworkInterface -ResourceGroupName $rgName -Name $nicName).Id
-
-Add-AzVMNetworkInterface -VM $vm -Id $nicId -Primary | Update-AzVm -ResourceGroupName $rgName
+Stop-AzVM -Name $vmName -ResourceGroupName $g
+Add-AzVMNetworkInterface -VM $vm -Id $nicId -Primary 
+Update-AzVm -ResourceGroupName $g -VM $vm
 ```
 ```sh
-vnetName="ExamRefVNET"
-subnetName="Subnet-1"
-rgName="ExamRefRG"
-vmName="ExamRefVM"
-nicName="newnic"
-
-az network nic create --resource-group $rgName --name $nicName --vnet-name $ExamRefVNET --subnet $subnetName
-az vm nic add -g $rgName --vm-name $vmName --nics $nicName --primary-nic
+az network nic create --resource-group $g --name $nicName --vnet-name $ExamRefVNET --subnet $subnetName
+az vm nic add -g $g --vm-name $vmName --nics $nicName --primary-nic
 ```
 ### Redeploy
 ```powershell
@@ -297,24 +261,15 @@ az vm redeploy --resource-group ExamRefRG --name ExamRefVM
 ```
 ### Create managed VM
 ```powershell
-$rgName = "Contoso"
-$vmName = "ImageVM"
-$location = "WestUS"
-$imageName = "WinVMImage"j
-
-Set-AzVM -ResourceGroupName  $rgName -Name $vmName -Generalized 
-$vm = Get-AzVM -ResourceGroupName $rgName -Name $vmName
+Set-AzVM -ResourceGroupName  $g -Name $vmName -Generalized 
+$vm = Get-AzVM -ResourceGroupName $g -Name $vmName
 $image = New-AzImageConfig -Location $location -SourceVirtualMachineId $vm.ID 
-New-AzImage -Image $image -ImageName $imageName -ResourceGroupName $rgName
+New-AzImage -Image $image -ImageName $imageName -ResourceGroupName $g
 ```
 ```sh
-rgName="Contoso"
-vmName="ImageVM"
-imageName="LinuxImage"
-
-az vm deallocate --resource-group $rgName --name $vmName
-az vm generalize --resource-group $rgName --name $vmName
-az image create --resource-group $rgName --name $imageName --source $vmName 
+az vm deallocate --resource-group $g --name $vmName
+az vm generalize --resource-group $g --name $vmName
+az image create --resource-group $g --name $imageName --source $vmName 
 ```
 ### Create
 ```powershell
@@ -334,7 +289,7 @@ $subnets = @()
 $subnets += New-AzVirtualNetworkSubnetConfig -Name $subnet1Name -AddressPrefix $subnet1AddressPrefix
 $subnets += New-AzVirtualNetworkSubnetConfig -Name $subnet2Name -AddressPrefix $subnet2AddressPrefix
 $vnet = New-AzVirtualNetwork -Name $vnetName -Location $location -AddressPrefix $vnetAddressSpace -Subnet $subnets
-$pip = New-AzPublicIpAddress -Name $ipName -ResourceGroupName $rgName -Location $location -AllocationMethod Dynamic -DomainNameLabel $dnsName
+$pip = New-AzPublicIpAddress -Name $ipName -ResourceGroupName $g -Location $location -AllocationMethod Dynamic -DomainNameLabel $dnsName
 $nsgRules = @()
 $nsgRules += New-AzNetworkSecurityRuleConfig -Name "RDP" -Description "RemoteDesktop" -Protocol Tcp -SourcePortRange "*" -DestinationPortRange "3389" -SourceAddressPrefix "*" -DestinationAddressPrefix "*" -Access Allow -Priority 110 -Direction Inbound
 $nsg = New-AzNetworkSecurityGroup -ResourceGroupName $resourceGroupName -Name "ExamREfNSG" -SecurityRules $nsgRules -Location $location
@@ -348,21 +303,21 @@ New-AzVM -ResourceGroupName $resourceGroupName -Location $location -VM $vm
 ```
 
 ```sh
-az group create --name $rgName --location $location
+az group create --name $g --location $location
 vmName="myUbuntuVM"
 imageName="UbuntuLTS"
-az vm create --resource-group $rgName --name $vmName --image $imageName --generate-ssh-keys
+az vm create --resource-group $g --name $vmName --image $imageName --generate-ssh-keys
 ```
 Create a virtual network
 ```sh
 vnetName="ExamRefVNET"
 vnetAddressPrefix="10.0.0.0/16"
-az network vnet create --resource-group $rgName -n ExamRefVNET --address-prefixes $vnetAddressPrefix -l $location
+az network vnet create --resource-group $g -n ExamRefVNET --address-prefixes $vnetAddressPrefix -l $location
 dnsRecord="examrefdns123123"
 ipName="ExamRefIP"
-az network public-ip create -n $ipName -g $rgName --allocation-method Dynamic --dns-name $dnsRecord -l $location
+az network public-ip create -n $ipName -g $g --allocation-method Dynamic --dns-name $dnsRecord -l $location
 nsgName="webnsg"
-az network nsg create -n $nsgName -g $rgName -l $location
+az network nsg create -n $nsgName -g $g -l $location
 ```
 Create a NSG rules to allow inbound SSH and HTTP
 ```sh
@@ -372,7 +327,7 @@ az network nsg rule create -n HTTP --nsg-name ... --priority 101 -g ... --access
 ```sh
 # Create a network interface
 nicname="WebVMNic1"
-az network nic create -n $nicname -g $rgName --subnet $Subnet1Name --network-security-group $nsgName --vnet-name $vnetName --public-ip-address $ipName -l $location
+az network nic create -n $nicname -g $g --subnet $Subnet1Name --network-security-group $nsgName --vnet-name $vnetName --public-ip-address $ipName -l $location
 ```
 ```sh
 # Retrieve a list of marketplace images
@@ -388,7 +343,7 @@ imageName="Canonical:UbuntuServer:16.04-LTS:latest"
 vmSize="Standard_DS1_V2"
 user=demouser
 vmName="WebVM"
-az vm create -n $vmName -g $rgName -l $location --size $vmSize --nics $nicname --image $imageName --generate-ssh-keys
+az vm create -n $vmName -g $g -l $location --size $vmSize --nics $nicname --image $imageName --generate-ssh-keys
 ```
 ## VHD
 ### Add disk
@@ -408,16 +363,16 @@ az vm disk attach -g ExamRefRG --vm-name ExamRefVM --name myDataDisk --new --siz
 
 ### Modify host cache setting
 ```powershell
-$vm = Get-AzVM -ResourceGroupName $rgName -Name $vmName
+$vm = Get-AzVM -ResourceGroupName $g -Name $vmName
 Set-AzVMDataDisk -VM $vm -Lun 0 -Caching ReadOnly
-Update-AzVM -ResourceGroupName $rgName -VM $vm
+Update-AzVM -ResourceGroupName $g -VM $vm
 ```
 ```sh
-rgName="StorageRG"
+g="StorageRG"
 vmName="StandardVM"
 diskName="ManagedDisk"
 
-az vm disk attach --vm-name $vmName --resource-group $rgName --size-gb 128 --disk $diskName --caching ReadWrite -new
+az vm disk attach --vm-name $vmName --resource-group $g --size-gb 128 --disk $diskName --caching ReadWrite -new
 az vm unmanaged-disk attach
 ```
 ### Create storage pool
@@ -499,7 +454,7 @@ Publish-AzVMDscConfiguration -ConfigurationPath .\ContosoWeb.ps1 -OutputArchiveP
 ### Apply
 Publish a packaged DSC script to a storage account
 ```powershell
-$rgName = "ExamRefRG"
+$g = "ExamRefRG"
 $location =- "WestUS"
 $vmName = "ExamRefVM"
 $storageName = "dscstorageer1"
@@ -507,24 +462,24 @@ $configurationName = "Main"
 $archiveBlob = "ContosoWeb.ps1.zip"
 $configurationPath = ".\ContosoWeb.ps1"
 
-Publish-AzVMDscConfiguration -ConfigurationPath $configurationPath -ResourceGroupName $rgName -StorageAccountName $storageName
-Set-AzVmDscExtension -Version 2.76 -ResourceGroupName $rgName -VMName $vmName -ArchiveStorageAccountNAme $storageName -ArchiveBlobName $archiveBNlob -AutoUpdate:$false -ConfigurationName $configurationName
+Publish-AzVMDscConfiguration -ConfigurationPath $configurationPath -ResourceGroupName $g -StorageAccountName $storageName
+Set-AzVmDscExtension -Version 2.76 -ResourceGroupName $g -VMName $vmName -ArchiveStorageAccountNAme $storageName -ArchiveBlobName $archiveBNlob -AutoUpdate:$false -ConfigurationName $configurationName
 ```
 
 ## VMSS
 Create a VMSS with IIS installed from a custom script extension
 ```powershell
-$rgName = "ExamRefRG"
+$g = "ExamRefRG"
 $location = "WestUS"
 $vmSize = "Standard_DS2_V2"
 $capacity = 2
 
-New-AzResourceGroup -Name $rgName -Location $location
+New-AzResourceGroup -Name $g -Location $location
 $vmssConfig = New-AzVmssConfig -Location $location -SkuCapacity $capacity -SkuName $vmSize -UpgradePolicyMode Automatic
-$publicIP = New-AzPublicIpAddress -ResourceGroupName $rgNAme -Location $locaiton -AllocationMethod Static -Name $publicIPName
+$publicIP = New-AzPublicIpAddress -ResourceGroupName $g -Location $locaiton -AllocationMethod Static -Name $publicIPName
 $frontendIP = New-AzLoadBalancerFrontendIpConfig -Name "lbFrontEndPool" -PublicIpAddress $publicIP
 $backendPool = New-AzLoadBalancerBackendAddressPoolConfig -Name "lbBackEndPool"
-$lb = New-AzLoadBalancer -ResourceGroupName $rgName -Name "lbrule" -Location $location -FrontendIPConfiguration $frontendIP -BackendAddressPool $backendPool
+$lb = New-AzLoadBalancer -ResourceGroupName $g -Name "lbrule" -Location $location -FrontendIPConfiguration $frontendIP -BackendAddressPool $backendPool
 
 Add-AzLoadBalancerProbeConfig -Name "lbrule" -LoadBalancer $lb -Protocol http -Port 80 -IntervalInSeconds 15 -ProbeCount 2 -RequestPath "/"
 Set-AzLoadBalancer -LoadBalancer $lb
@@ -540,7 +495,7 @@ Set-AzVmssOsProfile $vmssConfig -AdminUsername "azureuser" -AdminPassword "P@ssw
 Create VNet resources
 ```powershell
 $subnet = New-AzVirtualNetworkSubnetConfig -Name "web" -AddressPrefix 10.0.0.0/24
-$vnet = New-AzVirtualNetwork -ResourceGroupName $rgName -Name $ssName -Location $location -AddressPrefix 10.0.0.0/16 -Subnet $subnet
+$vnet = New-AzVirtualNetwork -ResourceGroupName $g -Name $ssName -Location $location -AddressPrefix 10.0.0.0/16 -Subnet $subnet
 $ipConfig = New-AzVmssIpConfig -Name "vmssIPConfig" -LoadBalancerBackendAddressPoolsId $lb.BackendAddressPools[0].Id -SubnetId $vnet.Subnets[0].Id
 ```
 Attach the VNet to the config object
@@ -549,18 +504,18 @@ Add-AzVmssNetworkInterfaceConfiguration -VirtualMachineScaleSet $vmssConfig -Nam
 ```
 Create the scale set with the config object
 ```powershell
-New-AzVmss -ResourceGroupName $rgName -Name $scaleSetName -VirtualMachineScaleSet $vmssConfig
+New-AzVmss -ResourceGroupName $g -Name $scaleSetName -VirtualMachineScaleSet $vmssConfig
 ```
 ```sh
-rgName="ExamRefRG"
+g="ExamRefRG"
 ssName="erscaleset"
 userName="azureuser"
 password="P@ssword!"
 vmPrefix="ssVM"
 location="WestUS"
 
-az group create --name $rgName --location $location
-az vmss create --resource-group $rgName --name $ssName --image UbuntuLTS --authentication-type password --admin-username $userName --admin-password $password
+az group create --name $g --location $location
+az vmss create --resource-group $g --name $ssName --image UbuntuLTS --authentication-type password --admin-username $userName --admin-password $password
 ```
 
 ## Custom script extension
@@ -572,7 +527,6 @@ Install-ADDSForest -DomainName $domain -DomainMode Win2012 -ForestMode Win2012 -
 ```
 ```powershell
 # Use `Set-AzVMCustomScriptExtension` to run script on a VM
-$rgName = "ExamRefRG"
 $vmName = "ExamRefVM"
 $scriptName = "deploy-ad.ps1"
 $domain = "contoso.com"
@@ -580,13 +534,12 @@ $extensionName = "installAD"
 $location = "WestUS"
 $scriptUri = "https://raw.githubusercontent.com/opsgility/lab-support-public/master/script-extensions/deploy-ad.ps1" 
 $scriptArgument = "contoso.com $password"
-Set-AzVMCustomScriptExtension -ResourceGroupName $rgName -VMName $vmName -FileUri $scriptUri -Argument "$domain $password" -Run $scriptName -Name $extensionName -Location $location
+Set-AzVMCustomScriptExtension -ResourceGroupName $g -VMName $vmName -FileUri $scriptUri -Argument "$domain $password" -Run $scriptName -Name $extensionName -Location $location
 ```
 ```sh
-rgName="ExamRefRG"
 vmName="LinuxVM"
 extensionName="InstallApache"
-az vm extension set --resource-group $rgName --vm-name $vmName --name customScript --publisher Microsoft.Azure.Extensions --protected-settings ./cseconfig.json
+az vm extension set --resource-group $g --vm-name $vmName --name customScript --publisher Microsoft.Azure.Extensions --protected-settings ./cseconfig.json
 ```
 
 Enable IIS using the **Custom Script Extension** to run a PowerShell script on the VM. <sup>[?](https://docs.microsoft.com/en-us/learn/modules/build-azure-vm-templates/5-add-a-resource?pivots=windows-cloud)</sup>
@@ -622,3 +575,6 @@ Available values for **command-id** can be enumerated:
 ```sh
 az vm run-command list
 ```
+### Dedicated host
+![](img/az-host-group-1.jpg)
+![](img/az-host-group-2.jpg)

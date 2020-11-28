@@ -63,7 +63,7 @@ Creating a load balancer in PowerShell requires defining objects which are all p
 By contrast, in Azure CLI, the load balancer can be defined first with `az network lb create` before adding a probe and rule, passing the name of the load balancer to `--lb-name`.
 ### Create public load balancer
 ```powershell
-$publicIP = New-AzPublicIpAddress -Name ExamRefLB-IP -ResourceGroupName $rgNAme -Location $location -AllocationMethod Static 
+$publicIP = New-AzPublicIpAddress -Name ExamRefLB-IP -ResourceGroupName $g -Location $location -AllocationMethod Static 
 $frontendIP = New-AzLoadBalancerFrontendIpConfig -Name frontend -PublicIpAddress $publicIP
 $beAddressPool = New-AzLoadBalancerBackendAddressPoolConfig -Name backend
 $healthProbe = New-AzLoadBalancerProbeConfig -Name -RequestPath '/' -Protocol http -Port 80
@@ -88,9 +88,9 @@ $frontendIP = New-AzLoadBalancerFrontendIpConfig -Name frontend -PrivateIpAddres
 The process in PowerShell, counterintuitively, is actually to modify the VM's NIC to add a reference to the backend pool. <sup>AZ-103: p. 365</sup>
 
 ```powershell
-$vm = Get-AzVM -Name VM1 -ResourceGroupName $rgName
-$vmnic = Get-AzNetworkInterface -ResourceGroupName $rgName | where {$_.VirtualMachine.Id -eq $vm.Id}
-$lb = Get-AzLoadBalancer -Name ExamRefLB -ResourceGroupName $rgName
+$vm = Get-AzVM -Name VM1 -ResourceGroupName $g
+$vmnic = Get-AzNetworkInterface -ResourceGroupName $g | where {$_.VirtualMachine.Id -eq $vm.Id}
+$lb = Get-AzLoadBalancer -Name ExamRefLB -ResourceGroupName $g
 $backend = Get-AzLoadBalancerBackendAddressPoolConfig -Name ExamRefBackEndPool -LoadBalancer $lb
 
 # All IP configuration settings of the NIC have to be reapplied, there is no support for incremental changes

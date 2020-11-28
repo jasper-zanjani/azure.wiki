@@ -115,21 +115,21 @@ az storage account keys renew
 ```
 ### Create Azure Key Vault
 ```powershell
-New-AzKeyVault -VaultName $vaultName -ResourceGroupName $rgName -Location $location 
+New-AzKeyVault -VaultName $vaultName -ResourceGroupName $g -Location $location 
 $key = Add-AzKeyVaultKey -VaultName $vaultName -Name $keyName -Destination 'Software' 
-$storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageAccount 
+$storageKey = Get-AzStorageAccountKey -ResourceGroupName $g -Name $storageAccount 
 $secretvalue = ConvertTo-SecureString $storageKey[0].Value -AsPlainText -Force
 $secret = Set-AzKeyVaultSecret -VaultName $vaultName -Name $secretName -SecretValue  $secretvalue
 ```
 ```sh
-az keyvault create --name $vaultName --resource-group $rgName --location $location
+az keyvault create --name $vaultName --resource-group $g --location $location
 az keyvault key create --vault-name "$vaultName" --name $keyName --protection "software"
 az keyvault secret set --vault-name "$vaultName" --name "$secretName" --value "$secretValue"
 ```
 ### Create key in Azure Key Vault
 ```powershell
 $key = Add-AzKeyVaultKey -VaultName $vaultName -Name $keyName -Destination 'Software'
-$storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $storageAccount 
+$storageKey = Get-AzStorageAccountKey -ResourceGroupName $g -Name $storageAccount 
 $secretvalue = ConvertTo-SecureString $storageKey[0].Value -AsPlainText -Force
 
 $secret = Set-AzKeyVaultSecret -VaultName $vaultName -Name $secretName -SecretValue $secretvalue
@@ -161,8 +161,8 @@ AzCopy copy https://storageAccount.blob.core.windows.net/sourceContainer/path/to
 
 ```powershell
 $blobCopyState = Start-AzStorageBlobCopy -SrcBlob $blobName -SrcContainer $srcContainer -Context $srcContext -DestContainer $destContainer -DestBlob $vhdName -DestContext $destContext
-$srcStorageKey = Get-AzStorageAccountKey -ResourceGroupName $sourceRGName -Name $srcStorageAccount
-$destStorageKey = Get-AzStorageAccountKey -ResourceGroupName $destRGName -Name $destStorageAccount
+$srcStorageKey = Get-AzStorageAccountKey -ResourceGroupName $sourceg -Name $srcStorageAccount
+$destStorageKey = Get-AzStorageAccountKey -ResourceGroupName $destg -Name $destStorageAccount
 $srcContext = New-AzStorageContext -StorageAccountName $srcStorageAccount -StorageAccountKey $srcStorageKey.Value[0]
 $destContext = New-AzStorageContext -StorageAccountNAme $destStorageAccount -StorageAccountKey $destStorageKey.Value[0]
 
@@ -188,7 +188,7 @@ az storage blob show --account-name $destStorageAccount --account-key $destStora
 ```
 ### Create SAS token
 ```powershell
-$storageKey = Get-AzStorageAccountKey -ResourceGroupName $rgName -Name $accountName
+$storageKey = Get-AzStorageAccountKey -ResourceGroupName $g -Name $accountName
 $context = New-AzStorageContext -StorageAccountName $accountName -StorageAccountKey $storageKey[0].Value
 $startTime = Get-Date
 $endTime = $startTime.AddHours(4)
